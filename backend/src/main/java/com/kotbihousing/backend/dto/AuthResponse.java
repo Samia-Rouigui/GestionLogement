@@ -1,4 +1,3 @@
-// AuthResponse.java
 package com.kotbihousing.backend.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
