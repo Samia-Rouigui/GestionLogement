@@ -4,6 +4,9 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
+import ProfilePage from './pages/ProfilePage';
+
+
 
 export default function App() {
   return (
@@ -16,6 +19,9 @@ export default function App() {
             <ProtectedRoute><Dashboard /></ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/login" />} />
+          <Route path="/profile" element={
+  <ProtectedRoute><ProfilePage /></ProtectedRoute>
+} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
