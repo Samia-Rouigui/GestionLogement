@@ -5,7 +5,7 @@ import RegisterPage from './pages/RegisterPage';
 import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
 import ProfilePage from './pages/ProfilePage';
-
+import ResetPasswordPage from './pages/ResetPasswordPage';
 
 
 export default function App() {
@@ -21,6 +21,9 @@ export default function App() {
           <Route path="*" element={<Navigate to="/login" />} />
           <Route path="/profile" element={
   <ProtectedRoute><ProfilePage /></ProtectedRoute>
+} />
+<Route path="/reset-password" element={
+  <ProtectedRoute><ResetPasswordPage /></ProtectedRoute>
 } />
         </Routes>
       </BrowserRouter>
