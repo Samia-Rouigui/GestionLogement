@@ -12,8 +12,14 @@ const COLORS = {
 };
 
 function ClientDashboard({ user, onLogout }) {
+  const navigate = useNavigate();
+
   return (
     <div>
+      <button style={styles.profileBtn} onClick={() => navigate('/profile')}>
+        👤 Mon profil
+      </button>
+
       <div style={{ ...styles.header, background: COLORS.cream }}>
         <div style={{ ...styles.avatar, background: COLORS.blush, color: COLORS.dark }}>
           {user?.fullName?.charAt(0).toUpperCase()}
@@ -42,18 +48,9 @@ function ClientDashboard({ user, onLogout }) {
 
       <div style={styles.sectionTitle}>Actions rapides</div>
       <div style={styles.actionsGrid}>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.blush }}>🔍</div>
-          Chercher une chambre
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.sand }}>❤️</div>
-          Mes favoris
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.cream }}>📅</div>
-          Mes demandes
-        </div>
+        <div style={styles.actionCard}><div style={{ ...styles.actionIcon, background: COLORS.blush }}>🔍</div>Chercher une chambre</div>
+        <div style={styles.actionCard}><div style={{ ...styles.actionIcon, background: COLORS.sand }}>❤️</div>Mes favoris</div>
+        <div style={styles.actionCard}><div style={{ ...styles.actionIcon, background: COLORS.cream }}>📅</div>Mes demandes</div>
       </div>
 
       <div style={styles.sectionTitle}>Mes dernières demandes</div>
@@ -72,8 +69,14 @@ function ClientDashboard({ user, onLogout }) {
 }
 
 function OwnerDashboard({ user, onLogout }) {
+  const navigate = useNavigate();
+
   return (
     <div>
+      <button style={styles.profileBtn} onClick={() => navigate('/profile')}>
+        👤 Mon profil
+      </button>
+
       <div style={{ ...styles.header, background: COLORS.cream }}>
         <div style={{ ...styles.avatar, background: COLORS.sand, color: COLORS.dark }}>
           {user?.fullName?.charAt(0).toUpperCase()}
@@ -100,40 +103,20 @@ function OwnerDashboard({ user, onLogout }) {
         </div>
       </div>
 
-      <div style={styles.sectionTitle}>Actions rapides</div>
-      <div style={styles.actionsGrid}>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.sand }}>➕</div>
-          Ajouter une chambre
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.blush }}>📋</div>
-          Mes annonces
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.cream }}>🔔</div>
-          Demandes reçues
-        </div>
-      </div>
-
-      <div style={styles.sectionTitle}>Demandes en attente</div>
-      <div style={styles.listItem}>
-        <span>Chambre 1 — Karim M.</span>
-        <span style={{ ...styles.pill, background: COLORS.cream, color: COLORS.mauve }}>En attente</span>
-      </div>
-      <div style={styles.listItem}>
-        <span>Chambre 3 — Sara B.</span>
-        <span style={{ ...styles.pill, background: COLORS.cream, color: COLORS.mauve }}>En attente</span>
-      </div>
-
       <button style={styles.logoutBtn} onClick={onLogout}>Se déconnecter</button>
     </div>
   );
 }
 
 function AdminDashboard({ user, onLogout }) {
+  const navigate = useNavigate();
+
   return (
     <div>
+      <button style={styles.profileBtn} onClick={() => navigate('/profile')}>
+        👤 Mon profil
+      </button>
+
       <div style={{ ...styles.header, background: COLORS.mauve }}>
         <div style={{ ...styles.avatar, background: COLORS.dark, color: COLORS.light }}>
           {user?.fullName?.charAt(0).toUpperCase()}
@@ -143,59 +126,6 @@ function AdminDashboard({ user, onLogout }) {
           <div style={{ ...styles.dashSub, color: COLORS.blush }}>{user?.email}</div>
           <span style={{ ...styles.badge, background: COLORS.dark, color: COLORS.light }}>ADMIN</span>
         </div>
-      </div>
-
-      <div style={styles.statsGrid}>
-        <div style={{ ...styles.statCard, background: COLORS.cream }}>
-          <div style={{ ...styles.statLabel, color: COLORS.mauve }}>Utilisateurs</div>
-          <div style={{ ...styles.statVal, color: COLORS.dark }}>124</div>
-        </div>
-        <div style={{ ...styles.statCard, background: COLORS.blush }}>
-          <div style={{ ...styles.statLabel, color: COLORS.mauve }}>Chambres actives</div>
-          <div style={{ ...styles.statVal, color: COLORS.dark }}>38</div>
-        </div>
-        <div style={{ ...styles.statCard, background: COLORS.sand }}>
-          <div style={{ ...styles.statLabel, color: COLORS.dark }}>Bookings</div>
-          <div style={{ ...styles.statVal, color: COLORS.dark }}>21</div>
-        </div>
-        <div style={{ ...styles.statCard, background: COLORS.taupe }}>
-          <div style={{ ...styles.statLabel, color: COLORS.light }}>Signalements</div>
-          <div style={{ ...styles.statVal, color: COLORS.light }}>2</div>
-        </div>
-      </div>
-
-      <div style={styles.sectionTitle}>Actions rapides</div>
-      <div style={styles.actionsGrid}>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.cream }}>👥</div>
-          Gérer utilisateurs
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.blush }}>🏠</div>
-          Gérer chambres
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.sand }}>📊</div>
-          Statistiques
-        </div>
-        <div style={styles.actionCard}>
-          <div style={{ ...styles.actionIcon, background: COLORS.taupe }}>⚠️</div>
-          Signalements
-        </div>
-      </div>
-
-      <div style={styles.sectionTitle}>Derniers utilisateurs inscrits</div>
-      <div style={styles.listItem}>
-        <span>Hanane ELFADIL — CLIENT</span>
-        <span style={{ ...styles.pill, background: COLORS.blush, color: COLORS.dark }}>Actif</span>
-      </div>
-      <div style={styles.listItem}>
-        <span>Mohamed K. — OWNER</span>
-        <span style={{ ...styles.pill, background: COLORS.sand, color: COLORS.dark }}>Actif</span>
-      </div>
-      <div style={styles.listItem}>
-        <span>Sara B. — CLIENT</span>
-        <span style={{ ...styles.pill, background: COLORS.taupe, color: COLORS.light }}>Bloqué</span>
       </div>
 
       <button style={{ ...styles.logoutBtn, borderColor: COLORS.light, color: COLORS.light }} onClick={onLogout}>
@@ -237,19 +167,20 @@ const styles = {
   container: { maxWidth: '600px', margin: '0 auto', background: 'white', borderRadius: '16px', padding: '24px', boxShadow: '0 4px 20px rgba(92,74,74,0.08)' },
   brand: { fontSize: '20px', fontWeight: '500', color: '#9E7B7B', marginBottom: '20px', textAlign: 'center' },
   header: { display: 'flex', alignItems: 'center', gap: '14px', padding: '16px', borderRadius: '12px', marginBottom: '20px' },
-  avatar: { width: '48px', height: '48px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '500', flexShrink: 0 },
+  avatar: { width: '48px', height: '48px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', fontWeight: '500' },
   dashTitle: { fontSize: '18px', fontWeight: '500' },
-  dashSub: { fontSize: '13px', marginTop: '2px' },
-  badge: { display: 'inline-block', padding: '3px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '500', marginTop: '4px' },
+  dashSub: { fontSize: '13px' },
+  badge: { display: 'inline-block', padding: '3px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '500' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '20px' },
   statCard: { padding: '14px', borderRadius: '10px' },
-  statLabel: { fontSize: '12px', marginBottom: '6px' },
+  statLabel: { fontSize: '12px' },
   statVal: { fontSize: '22px', fontWeight: '500' },
-  sectionTitle: { fontSize: '12px', fontWeight: '500', color: '#9E7B7B', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-  actionsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '10px', marginBottom: '20px' },
-  actionCard: { padding: '12px 14px', borderRadius: '10px', background: 'white', border: '0.5px solid #E8C4B8', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', color: '#5C4A4A' },
-  actionIcon: { width: '30px', height: '30px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px', flexShrink: 0 },
-  listItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 14px', borderRadius: '10px', background: 'white', border: '0.5px solid #E8C4B8', marginBottom: '8px', fontSize: '13px', color: '#5C4A4A' },
-  pill: { padding: '3px 10px', borderRadius: '20px', fontSize: '11px', fontWeight: '500' },
-  logoutBtn: { width: '100%', padding: '10px', borderRadius: '10px', border: '0.5px solid #9E7B7B', background: 'transparent', color: '#9E7B7B', cursor: 'pointer', fontSize: '14px', marginTop: '8px' },
+  sectionTitle: { fontSize: '12px', fontWeight: '500', color: '#9E7B7B', marginBottom: '10px' },
+  actionsGrid: { display: 'grid', gap: '10px', marginBottom: '20px' },
+  actionCard: { padding: '12px', borderRadius: '10px', border: '0.5px solid #E8C4B8', display: 'flex', alignItems: 'center', gap: '10px' },
+  actionIcon: { width: '30px', height: '30px', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  listItem: { display: 'flex', justifyContent: 'space-between', padding: '10px', borderRadius: '10px', border: '0.5px solid #E8C4B8' },
+  pill: { padding: '3px 10px', borderRadius: '20px', fontSize: '11px' },
+  logoutBtn: { width: '100%', padding: '10px', borderRadius: '10px', border: '0.5px solid #9E7B7B', background: 'transparent', cursor: 'pointer' },
+  profileBtn: { width: '100%', padding: '11px', background: '#F2EDE4', border: '0.5px solid #E8C4B8', borderRadius: '10px', color: '#9E7B7B', cursor: 'pointer', marginBottom: '8px' },
 };

@@ -37,6 +37,9 @@ public class User {
     @Column(nullable = false)
     private String fullName;
 
+    private String phone;
+    private String city;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
