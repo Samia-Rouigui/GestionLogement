@@ -24,7 +24,7 @@ export default function LoginPage() {
     try {
       const data = await login(form);
       loginUser(data);
-      navigate('/dashboard');
+      navigate('/rooms');
     } catch {
       setError('Email ou mot de passe incorrect');
     } finally {

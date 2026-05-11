@@ -5,11 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import logoImg from '../assets/logo.png';
 import heroImg from '../assets/img1.png';
 
-const C = {
-  blush: '#E8C4B8', cream: '#F2EDE4', mauve: '#9E7B7B',
-  sand: '#D4C9A8', dark: '#5C4A4A', light: '#FAF7F2',
-};
-
 export default function RegisterPage() {
   const [form, setForm] = useState({ fullName: '', email: '', password: '', role: 'CLIENT' });
   const [error, setError] = useState('');
@@ -24,9 +19,9 @@ export default function RegisterPage() {
     try {
       const data = await register(form);
       loginUser(data);
-      navigate('/dashboard');
+      navigate('/rooms'); // ✅ Redirige vers RoomList après inscription
     } catch (err) {
-      setError(err.response?.data?.message || 'Erreur lors de l\'inscription');
+      setError(err.response?.data?.message || "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }
@@ -115,7 +110,7 @@ export default function RegisterPage() {
             </div>
 
             <button style={{ ...s.btn, opacity: loading ? 0.7 : 1 }} type="submit" disabled={loading}>
-              {loading ? 'Inscription...' : 'S\'inscrire'}
+              {loading ? 'Inscription...' : "S'inscrire"}
             </button>
           </form>
 
@@ -149,8 +144,6 @@ const s = {
     boxShadow: '0 12px 48px rgba(92,74,74,0.13)',
     border: '0.5px solid #E8C4B8',
   },
-
-  /* LEFT */
   left: {
     flex: '0 0 300px',
     position: 'relative',
@@ -204,8 +197,6 @@ const s = {
     fontWeight: '500',
     textShadow: '0 1px 6px rgba(0,0,0,0.35)',
   },
-
-  /* RIGHT */
   right: {
     flex: 1,
     background: 'white',
@@ -217,7 +208,6 @@ const s = {
   formHeader: { marginBottom: '24px' },
   formTitle: { fontSize: '22px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 6px' },
   formSub: { fontSize: '13px', color: '#9E7B7B', margin: 0 },
-
   label: {
     display: 'block',
     fontSize: '11px',
@@ -258,7 +248,6 @@ const s = {
   },
   roleLabel: { fontSize: '13px', fontWeight: '500', color: '#5C4A4A', marginBottom: '3px' },
   roleDesc: { fontSize: '11px', color: '#9E7B7B' },
-
   btn: {
     width: '100%',
     padding: '13px',
