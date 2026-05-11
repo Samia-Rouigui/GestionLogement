@@ -1,30 +1,41 @@
+import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import RoomList from './pages/RoomList';
+import RoomForm from './pages/AddRoom';
+import RoomDetail from './pages/RoomDetail';
 import { AuthProvider } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import Dashboard from './pages/Dashboard';
 import ProtectedRoute from './components/ProtectedRoute';
-import ProfilePage from './pages/ProfilePage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<LoginPage />} />
+          {/* Pages publiques */}
+          <Route path="/login"    element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/dashboard" element={
-            <ProtectedRoute><Dashboard /></ProtectedRoute>
+
+          {/* Redirection racine → login */}
+          <Route path="/" element={<Navigate to="/login" replace />} />
+
+          {/* Pages protégées (nécessitent d'être connecté) */}
+          <Route path="/rooms" element={
+            <ProtectedRoute><RoomList /></ProtectedRoute>
           } />
-          <Route path="*" element={<Navigate to="/login" />} />
-          <Route path="/profile" element={
-  <ProtectedRoute><ProfilePage /></ProtectedRoute>
-} />
-<Route path="/reset-password" element={
-  <ProtectedRoute><ResetPasswordPage /></ProtectedRoute>
-} />
+          <Route path="/rooms/:id" element={
+            <ProtectedRoute><RoomDetail /></ProtectedRoute>
+          } />
+          <Route path="/add-room" element={
+            <ProtectedRoute><RoomForm /></ProtectedRoute>
+          } />
+          <Route path="/edit-room/:id" element={
+            <ProtectedRoute><RoomForm /></ProtectedRoute>
+          } />
+
+          {/* Route inconnue → login */}
+          <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -1,7 +1,7 @@
-package com.projet.demo.controller;
+package com.kotbihousing.backend.controller;
 
-import com.projet.demo.model.Room;
-import com.projet.demo.service.RoomService;
+import com.kotbihousing.backend.model.Room;
+import com.kotbihousing.backend.service.RoomService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/rooms")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "http://localhost:5173")
 public class RoomController {
 
     @Autowired

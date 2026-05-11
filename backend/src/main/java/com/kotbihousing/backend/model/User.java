@@ -1,4 +1,4 @@
-package com.projet.demo.model;
+package com.kotbihousing.backend.model;
 
 import java.time.LocalDateTime;
 

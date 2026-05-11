@@ -1,7 +1,7 @@
-package com.projet.demo.config;
+package com.kotbihousing.backend.config;
 
-import com.projet.demo.util.JwtUtil;
-import com.projet.demo.repository.UserRepository;
+import com.kotbihousing.backend.util.JwtUtil;
+import com.kotbihousing.backend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

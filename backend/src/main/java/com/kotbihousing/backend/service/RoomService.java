@@ -1,7 +1,7 @@
-package com.projet.demo.service;
+package com.kotbihousing.backend.service;
 
-import com.projet.demo.model.Room;
-import com.projet.demo.repository.RoomRepository;
+import com.kotbihousing.backend.model.Room;
+import com.kotbihousing.backend.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

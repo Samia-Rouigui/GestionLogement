@@ -1,6 +1,6 @@
-package com.projet.demo.repository;
+package com.kotbihousing.backend.repository;
 
-import com.projet.demo.model.Room;
+import com.kotbihousing.backend.model.Room;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
