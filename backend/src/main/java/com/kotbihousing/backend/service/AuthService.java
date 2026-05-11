@@ -1,16 +1,16 @@
-package com.kotbihousing.backend.service;
+package com.projet.demo.service;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.kotbihousing.backend.dto.AuthResponse;
-import com.kotbihousing.backend.dto.LoginRequest;
-import com.kotbihousing.backend.dto.RegisterRequest;
-import com.kotbihousing.backend.entity.User;
-import com.kotbihousing.backend.repository.UserRepository;
-import com.kotbihousing.backend.util.JwtUtil;
+import com.projet.demo.dto.AuthResponse;
+import com.projet.demo.dto.LoginRequest;
+import com.projet.demo.dto.RegisterRequest;
+import com.projet.demo.model.User;
+import com.projet.demo.repository.UserRepository;
+import com.projet.demo.util.JwtUtil;
 
 import lombok.RequiredArgsConstructor;
 

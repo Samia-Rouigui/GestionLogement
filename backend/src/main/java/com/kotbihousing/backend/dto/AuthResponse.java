@@ -1,4 +1,4 @@
-package com.kotbihousing.backend.dto;
+package com.projet.demo.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 

@@ -1,10 +1,10 @@
-package com.kotbihousing.backend.repository;
+package com.projet.demo.repository;
 
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.kotbihousing.backend.entity.User;
+import com.projet.demo.model.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByEmail(String email);

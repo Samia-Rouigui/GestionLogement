@@ -1,4 +1,4 @@
-package com.kotbihousing.backend.dto;
+package com.projet.demo.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
