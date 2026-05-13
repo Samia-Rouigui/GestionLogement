@@ -22,23 +22,28 @@ public class RoomController {
     @Autowired
     private UserService userService;
 
-    // GET toutes les chambres (pour étudiants) — PUBLIC
+    // GET toutes les chambres — PUBLIC
     @GetMapping
     public List<Room> getAllRooms() {
         return roomService.getAllRooms();
     }
 
-    // ← NOUVEAU : GET chambres de l'owner connecté — BESOIN AUTH
+    // GET chambres de l'owner connecté — AUTH REQUIRED
     @GetMapping("/my-rooms")
     public ResponseEntity<?> getMyRooms(Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("Non authentifié");
         }
-        
+
         String email = authentication.getName();
         User owner = userService.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
-        
+
+        // Vérifier que c'est un OWNER
+        if (owner.getRole() != User.Role.OWNER) {
+            return ResponseEntity.status(403).body("Accès refusé");
+        }
+
         return ResponseEntity.ok(roomService.getRoomsByOwnerId(owner.getId()));
     }
 
@@ -56,37 +61,18 @@ public class RoomController {
         if (authentication == null) {
             return ResponseEntity.status(401).body("Non authentifié");
         }
-        
+
         String email = authentication.getName();
         User owner = userService.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
-        
+
         room.setOwnerId(owner.getId());
         room.setOwnerName(owner.getFullName());
-        
-        Room created = roomService.createRoom(room);
-        return ResponseEntity.ok(created);
-    }
-   @GetMapping("/my-rooms")
-public ResponseEntity<List<Room>> getMyRooms(@AuthenticationPrincipal UserDetails userDetails) {
-    // Récupérer l'email du user connecté
-    String email = userDetails.getUsername();
-    
-    // Trouver le user dans la BDD
-    User user = userRepository.findByEmail(email)
-        .orElseThrow(() -> new RuntimeException("User not found"));
-    
-    // Vérifier que c'est un OWNER
-    if (user.getRole() != Role.OWNER) {
-        return ResponseEntity.status(403).build();
-    }
-    
-    // Récupérer seulement SES chambres
-    List<Room> myRooms = roomRepository.findByOwnerId(user.getId());
-    return ResponseEntity.ok(myRooms);
-}
 
-    // PUT modifier un room — OWNER ONLY (vérification propriétaire)
+        return ResponseEntity.ok(roomService.createRoom(room));
+    }
+
+    // PUT modifier un room — OWNER ONLY
     @PutMapping("/{id}")
     public ResponseEntity<?> updateRoom(@PathVariable Long id,
                                         @RequestBody Room room,
@@ -94,41 +80,41 @@ public ResponseEntity<List<Room>> getMyRooms(@AuthenticationPrincipal UserDetail
         if (authentication == null) {
             return ResponseEntity.status(401).body("Non authentifié");
         }
-        
+
         String email = authentication.getName();
         User currentUser = userService.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
-        
+
         Room existing = roomService.getRoomById(id)
                 .orElseThrow(() -> new RuntimeException("Room not found: " + id));
-        
-        // Vérifier que l'owner modifie SA chambre (ou admin)
-        if (!existing.getOwnerId().equals(currentUser.getId()) && currentUser.getRole() != User.Role.ADMIN) {
-            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire de cette chambre");
+
+        if (!existing.getOwnerId().equals(currentUser.getId())
+                && currentUser.getRole() != User.Role.ADMIN) {
+            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire");
         }
-        
+
         return ResponseEntity.ok(roomService.updateRoom(id, room));
     }
 
-    // DELETE supprimer un room — OWNER ONLY (vérification propriétaire)
+    // DELETE supprimer un room — OWNER ONLY
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteRoom(@PathVariable Long id, Authentication authentication) {
         if (authentication == null) {
             return ResponseEntity.status(401).body("Non authentifié");
         }
-        
+
         String email = authentication.getName();
         User currentUser = userService.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
-        
+
         Room existing = roomService.getRoomById(id)
                 .orElseThrow(() -> new RuntimeException("Room not found: " + id));
-        
-        // Vérifier que l'owner supprime SA chambre (ou admin)
-        if (!existing.getOwnerId().equals(currentUser.getId()) && currentUser.getRole() != User.Role.ADMIN) {
-            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire de cette chambre");
+
+        if (!existing.getOwnerId().equals(currentUser.getId())
+                && currentUser.getRole() != User.Role.ADMIN) {
+            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire");
         }
-        
+
         roomService.deleteRoom(id);
         return ResponseEntity.noContent().build();
     }

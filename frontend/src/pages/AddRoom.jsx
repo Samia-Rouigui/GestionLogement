@@ -1,7 +1,8 @@
-import React, { useState, useRef } from 'react';
-import { createRoom } from '../services/roomService';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { createRoom, updateRoom } from '../services/roomService';
+import { useNavigate, useParams } from 'react-router-dom';
 import { COLORS } from '../theme';
+import axios from 'axios';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
@@ -84,14 +85,8 @@ const styles = `
   }
 
   @keyframes fadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
   .ar-section-header {
@@ -150,9 +145,7 @@ const styles = `
     color: ${COLORS.taupe};
   }
 
-  .ar-label span {
-    color: ${COLORS.mauve};
-  }
+  .ar-label span { color: ${COLORS.mauve}; }
 
   .ar-input,
   .ar-select,
@@ -171,15 +164,11 @@ const styles = `
 
   .ar-input:focus,
   .ar-select:focus,
-  .ar-textarea:focus {
-    border-color: ${COLORS.mauve};
-  }
+  .ar-textarea:focus { border-color: ${COLORS.mauve}; }
 
   .ar-input.error,
   .ar-select.error,
-  .ar-textarea.error {
-    border-color: #C0503A;
-  }
+  .ar-textarea.error { border-color: #C0503A; }
 
   .ar-textarea {
     resize: vertical;
@@ -202,16 +191,8 @@ const styles = `
     padding: 12px 14px;
   }
 
-  .ar-toggle-label {
-    font-size: 14px;
-    color: ${COLORS.dark};
-  }
-
-  .ar-toggle-sub {
-    font-size: 12px;
-    color: ${COLORS.taupe};
-    margin-top: 2px;
-  }
+  .ar-toggle-label { font-size: 14px; color: ${COLORS.dark}; }
+  .ar-toggle-sub { font-size: 12px; color: ${COLORS.taupe}; margin-top: 2px; }
 
   .ar-toggle {
     position: relative;
@@ -219,11 +200,7 @@ const styles = `
     height: 24px;
   }
 
-  .ar-toggle input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
+  .ar-toggle input { opacity: 0; width: 0; height: 0; }
 
   .ar-toggle-slider {
     position: absolute;
@@ -246,13 +223,8 @@ const styles = `
     transition: .2s;
   }
 
-  .ar-toggle input:checked + .ar-toggle-slider {
-    background: ${COLORS.mauve};
-  }
-
-  .ar-toggle input:checked + .ar-toggle-slider::after {
-    transform: translateX(20px);
-  }
+  .ar-toggle input:checked + .ar-toggle-slider { background: ${COLORS.mauve}; }
+  .ar-toggle input:checked + .ar-toggle-slider::after { transform: translateX(20px); }
 
   .ar-upload-zone {
     border: 1.5px dashed ${COLORS.sand};
@@ -268,9 +240,7 @@ const styles = `
     text-align: center;
   }
 
-  .ar-upload-zone:hover {
-    border-color: ${COLORS.mauve};
-  }
+  .ar-upload-zone:hover { border-color: ${COLORS.mauve}; }
 
   .ar-photo-grid {
     display: grid;
@@ -285,11 +255,7 @@ const styles = `
     border-radius: 10px;
   }
 
-  .ar-photo-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .ar-photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
   .ar-remove {
     position: absolute;
@@ -360,40 +326,13 @@ const styles = `
     overflow: hidden;
   }
 
-  .ar-preview-img img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
+  .ar-preview-img img { width: 100%; height: 100%; object-fit: cover; }
 
-  .ar-preview-body {
-    padding: 1.5rem;
-  }
-
-  .ar-preview-type {
-    font-size: 10px;
-    text-transform: uppercase;
-    color: ${COLORS.mauve};
-    margin-bottom: 5px;
-  }
-
-  .ar-preview-title {
-    font-size: 1.4rem;
-    color: ${COLORS.dark};
-    margin-bottom: .75rem;
-  }
-
-  .ar-preview-location {
-    font-size: 13px;
-    color: ${COLORS.taupe};
-    margin-bottom: 1rem;
-  }
-
-  .ar-preview-price {
-    font-size: 1.5rem;
-    color: ${COLORS.mauve};
-    font-weight: 600;
-  }
+  .ar-preview-body { padding: 1.5rem; }
+  .ar-preview-type { font-size: 10px; text-transform: uppercase; color: ${COLORS.mauve}; margin-bottom: 5px; }
+  .ar-preview-title { font-size: 1.4rem; color: ${COLORS.dark}; margin-bottom: .75rem; }
+  .ar-preview-location { font-size: 13px; color: ${COLORS.taupe}; margin-bottom: 1rem; }
+  .ar-preview-price { font-size: 1.5rem; color: ${COLORS.mauve}; font-weight: 600; }
 
   .ar-preview-status {
     margin-top: 1rem;
@@ -406,15 +345,8 @@ const styles = `
     font-weight: 500;
   }
 
-  .ar-preview-status.avail {
-    background: #EAF4EE;
-    color: #2A6B3F;
-  }
-
-  .ar-preview-status.unavail {
-    background: #F5E0E0;
-    color: #8B3A3A;
-  }
+  .ar-preview-status.avail { background: #EAF4EE; color: #2A6B3F; }
+  .ar-preview-status.unavail { background: #F5E0E0; color: #8B3A3A; }
 
   .ar-submit-area {
     margin-top: 1rem;
@@ -435,9 +367,8 @@ const styles = `
     transition: .15s;
   }
 
-  .ar-btn-submit:hover {
-    background: ${COLORS.dark};
-  }
+  .ar-btn-submit:hover { background: ${COLORS.dark}; }
+  .ar-btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .ar-btn-cancel {
     width: 100%;
@@ -447,7 +378,13 @@ const styles = `
     border: 0.5px solid ${COLORS.blush};
     background: ${COLORS.cream};
     cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: ${COLORS.dark};
+    transition: .15s;
   }
+
+  .ar-btn-cancel:hover { background: ${COLORS.blush}; }
 
   .ar-toast {
     position: fixed;
@@ -457,173 +394,217 @@ const styles = `
     border-radius: 10px;
     color: #fff;
     z-index: 100;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
   }
 
-  .ar-toast.success {
-    background: #2A6B3F;
-  }
+  .ar-toast.success { background: #2A6B3F; }
+  .ar-toast.error   { background: #8B3A3A; }
 
-  .ar-toast.error {
-    background: #8B3A3A;
+  .ar-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40vh;
+    font-size: 15px;
+    color: ${COLORS.taupe};
   }
 
   @media (max-width: 900px) {
-    .ar-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .ar-page {
-      padding: 1.5rem;
-    }
-
-    .ar-header {
-      padding: 1.5rem;
-    }
-
-    .ar-row2 {
-      grid-template-columns: 1fr;
-    }
-
-    .ar-amenity-grid {
-      grid-template-columns: 1fr;
-    }
+    .ar-layout { grid-template-columns: 1fr; }
+    .ar-page { padding: 1.5rem; }
+    .ar-header { padding: 1.5rem; }
+    .ar-row2 { grid-template-columns: 1fr; }
+    .ar-amenity-grid { grid-template-columns: 1fr; }
   }
 `;
 
 const TYPES = ['Simple', 'Double', 'Suite', 'Familiale', 'Deluxe'];
 
 const AMENITIES = [
-  { key: 'wifi', label: 'Wi-Fi', icon: '📶' },
-  { key: 'clim', label: 'Climatisation', icon: '❄️' },
-  { key: 'tv', label: 'Télévision', icon: '📺' },
-  { key: 'parking', label: 'Parking', icon: '🅿️' },
-  { key: 'breakfast', label: 'Petit-déjeuner', icon: '☕' },
-  { key: 'pool', label: 'Piscine', icon: '🏊' },
-  { key: 'gym', label: 'Salle de sport', icon: '🏋️' },
-  { key: 'spa', label: 'Spa', icon: '🧖' },
+  { key: 'wifi',      label: 'Wi-Fi',           icon: '📶' },
+  { key: 'clim',      label: 'Climatisation',   icon: '❄️' },
+  { key: 'tv',        label: 'Télévision',       icon: '📺' },
+  { key: 'parking',   label: 'Parking',          icon: '🅿️' },
+  { key: 'breakfast', label: 'Petit-déjeuner',   icon: '☕' },
+  { key: 'pool',      label: 'Piscine',          icon: '🏊' },
+  { key: 'gym',       label: 'Salle de sport',   icon: '🏋️' },
+  { key: 'spa',       label: 'Spa',              icon: '🧖' },
 ];
 
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => resolve(e.target.result);
+    reader.onload  = (e) => resolve(e.target.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
 
 function AddRoom() {
-  const navigate = useNavigate();
-  const fileRef = useRef();
+  const navigate  = useNavigate();
+  const { id }    = useParams();          // ← présent uniquement en mode édition
+  const isEdit    = Boolean(id);
+  const fileRef   = useRef();
+  const token     = localStorage.getItem('token');
 
-  const [submitting, setSubmitting] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [loadingRoom, setLoadingRoom] = useState(isEdit);
+  const [submitting,  setSubmitting]  = useState(false);
+  const [toast,       setToast]       = useState(null);
+  const [photos,      setPhotos]      = useState([]);   // { file?, url }
+  const [errors,      setErrors]      = useState({});
 
   const [form, setForm] = useState({
-    title: '',
-    type: '',
+    title:       '',
+    type:        '',
     description: '',
-    price: '',
-    location: '',
-    capacity: '',
-    surface: '',
-    available: true,
-    amenities: [],
+    price:       '',
+    location:    '',
+    capacity:    '',
+    surface:     '',
+    available:   true,
+    amenities:   [],
   });
 
-  const [photos, setPhotos] = useState([]);
-  const [errors, setErrors] = useState({});
+  // ── En mode édition : charger les données existantes ──────────────────────
+  useEffect(() => {
+    if (!isEdit) return;
 
-  const set = (key, value) => {
-    setForm((f) => ({ ...f, [key]: value }));
-  };
+    const fetchRoom = async () => {
+      try {
+        const { data } = await axios.get(`http://localhost:8080/api/rooms/${id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
 
-  const toggleAmenity = (key) => {
+        // Parser les amenities si c'est une string JSON
+        let amenities = data.amenities ?? [];
+        if (typeof amenities === 'string') {
+          try { amenities = JSON.parse(amenities); } catch { amenities = []; }
+        }
+
+        setForm({
+          title:       data.title       ?? '',
+          type:        data.type        ?? '',
+          description: data.description ?? '',
+          price:       data.price       ?? '',
+          location:    data.location    ?? '',
+          capacity:    data.capacity    ?? '',
+          surface:     data.surface     ?? '',
+          available:   data.available   ?? true,
+          amenities,
+        });
+
+        // Photo existante — on la garde comme URL string (pas de File)
+        if (data.imageUrl) {
+          setPhotos([{ url: data.imageUrl, file: null }]);
+        }
+      } catch (err) {
+        console.error('Erreur chargement chambre:', err);
+        showToast('Impossible de charger la chambre', 'error');
+      } finally {
+        setLoadingRoom(false);
+      }
+    };
+
+    fetchRoom();
+  }, [id]);
+
+  // ── Helpers ───────────────────────────────────────────────────────────────
+  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+
+  const toggleAmenity = (key) =>
     setForm((f) => ({
       ...f,
       amenities: f.amenities.includes(key)
         ? f.amenities.filter((a) => a !== key)
         : [...f.amenities, key],
     }));
-  };
 
   const addPhotos = (files) => {
-    const valid = Array.from(files).filter((f) =>
-      f.type.startsWith('image/')
-    );
-
-    const newPhotos = valid.map((f) => ({
-      file: f,
-      url: URL.createObjectURL(f),
-    }));
-
+    const valid = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    const newPhotos = valid.map((f) => ({ file: f, url: URL.createObjectURL(f) }));
     setPhotos((p) => [...p, ...newPhotos].slice(0, 8));
   };
 
-  const removePhoto = (index) => {
-    setPhotos((p) => p.filter((_, i) => i !== index));
-  };
+  const removePhoto = (index) => setPhotos((p) => p.filter((_, i) => i !== index));
 
   const validate = () => {
     const e = {};
-
-    if (!form.title.trim()) e.title = 'Champ obligatoire';
-    if (!form.type) e.type = 'Champ obligatoire';
-    if (!form.location.trim()) e.location = 'Champ obligatoire';
-    if (!form.price || Number(form.price) <= 0)
-      e.price = 'Prix invalide';
-
+    if (!form.title.trim())               e.title    = 'Champ obligatoire';
+    if (!form.type)                       e.type     = 'Champ obligatoire';
+    if (!form.location.trim())            e.location = 'Champ obligatoire';
+    if (!form.price || Number(form.price) <= 0) e.price = 'Prix invalide';
     return e;
   };
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
-
-    setTimeout(() => {
-      setToast(null);
-    }, 3000);
+    setTimeout(() => setToast(null), 3000);
   };
 
+  // ── Soumission ────────────────────────────────────────────────────────────
   const handleSubmit = async () => {
     const e = validate();
-
-    if (Object.keys(e).length) {
-      setErrors(e);
-      return;
-    }
+    if (Object.keys(e).length) { setErrors(e); return; }
 
     setSubmitting(true);
-
     try {
+      // Calculer imageUrl :
+      // - si nouvelle photo sélectionnée → base64
+      // - si photo existante (pas de File) → garder l'URL actuelle
+      // - si aucune photo → null
       let imageUrl = null;
-
       if (photos.length > 0) {
-        imageUrl = await fileToBase64(photos[0].file);
+        if (photos[0].file) {
+          imageUrl = await fileToBase64(photos[0].file);
+        } else {
+          imageUrl = photos[0].url;   // URL déjà stockée côté serveur
+        }
       }
 
-      await createRoom({
-        title: form.title,
-        type: form.type,
+      const payload = {
+        title:       form.title,
+        type:        form.type,
         description: form.description,
-        price: Number(form.price),
-        location: form.location,
-        capacity: form.capacity ? Number(form.capacity) : null,
-        surface: form.surface ? Number(form.surface) : null,
-        available: form.available,
-        amenities: JSON.stringify(form.amenities),
+        price:       Number(form.price),
+        location:    form.location,
+        capacity:    form.capacity  ? Number(form.capacity)  : null,
+        surface:     form.surface   ? Number(form.surface)   : null,
+        available:   form.available,
+        amenities:   JSON.stringify(form.amenities),
         imageUrl,
-      });
+      };
 
-      showToast('Chambre ajoutée avec succès');
+      if (isEdit) {
+        await updateRoom(id, payload);           // ← PUT /api/rooms/:id
+        showToast('Chambre modifiée avec succès');
+      } else {
+        await createRoom(payload);               // ← POST /api/rooms
+        showToast('Chambre ajoutée avec succès');
+      }
 
-      setTimeout(() => {
-        navigate('/rooms');
-      }, 1200);
+      setTimeout(() => navigate('/rooms'), 1200);
     } catch (err) {
-      showToast('Erreur lors de la création', 'error');
+      console.error(err);
+      showToast(
+        isEdit ? 'Erreur lors de la modification' : 'Erreur lors de la création',
+        'error'
+      );
     } finally {
       setSubmitting(false);
     }
   };
+
+  // ── Rendu ─────────────────────────────────────────────────────────────────
+  if (loadingRoom) {
+    return (
+      <>
+        <style>{styles}</style>
+        <div className="ar-root">
+          <div className="ar-loading">Chargement de la chambre…</div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -633,106 +614,78 @@ function AddRoom() {
 
         <header className="ar-header">
           <div className="ar-header-left">
-            <img
-              src="/logo.png"
-              alt="KotbiHousing"
-              style={{
-                height: '100px',
-                width: 'auto',
-                objectFit: 'contain',
-              }}
-            />
+            <img src="/logo.png" alt="KotbiHousing"
+              style={{ height: '100px', width: 'auto', objectFit: 'contain' }} />
           </div>
-
-          <button
-            className="ar-back-btn"
-            onClick={() => navigate('/rooms')}
-          >
+          <button className="ar-back-btn" onClick={() => navigate('/rooms')}>
             Retour
           </button>
         </header>
 
         <div className="ar-page">
-
           <div className="ar-layout">
 
+            {/* ── COLONNE PRINCIPALE ─────────────────────────────────── */}
             <div className="ar-main">
 
+              {/* Section 1 — Infos générales */}
               <div className="ar-section">
-
                 <div className="ar-section-header">
                   <div className="ar-section-num">1</div>
-                  <span className="ar-section-title">
-                    Informations générales
-                  </span>
+                  <span className="ar-section-title">Informations générales</span>
                 </div>
 
                 <div className="ar-section-body">
 
                   <div className="ar-field">
-                    <label className="ar-label">
-                      Nom <span>*</span>
-                    </label>
-
+                    <label className="ar-label">Nom <span>*</span></label>
                     <input
                       className={`ar-input ${errors.title ? 'error' : ''}`}
                       value={form.title}
                       onChange={(e) => set('title', e.target.value)}
                     />
+                    {errors.title && <span className="ar-error-msg">{errors.title}</span>}
                   </div>
 
                   <div className="ar-row2">
-
                     <div className="ar-field">
-                      <label className="ar-label">
-                        Type <span>*</span>
-                      </label>
-
+                      <label className="ar-label">Type <span>*</span></label>
                       <select
                         className={`ar-select ${errors.type ? 'error' : ''}`}
                         value={form.type}
                         onChange={(e) => set('type', e.target.value)}
                       >
                         <option value="">Choisir</option>
-
-                        {TYPES.map((t) => (
-                          <option key={t}>{t}</option>
-                        ))}
+                        {TYPES.map((t) => <option key={t}>{t}</option>)}
                       </select>
+                      {errors.type && <span className="ar-error-msg">{errors.type}</span>}
                     </div>
 
                     <div className="ar-field">
-                      <label className="ar-label">
-                        Lieu <span>*</span>
-                      </label>
-
+                      <label className="ar-label">Lieu <span>*</span></label>
                       <input
                         className={`ar-input ${errors.location ? 'error' : ''}`}
                         value={form.location}
                         onChange={(e) => set('location', e.target.value)}
                       />
+                      {errors.location && <span className="ar-error-msg">{errors.location}</span>}
                     </div>
-
                   </div>
 
                   <div className="ar-row2">
-
                     <div className="ar-field">
-                      <label className="ar-label">
-                        Prix <span>*</span>
-                      </label>
-
+                      <label className="ar-label">Prix / mois (MAD) <span>*</span></label>
                       <input
                         type="number"
                         className={`ar-input ${errors.price ? 'error' : ''}`}
                         value={form.price}
                         onChange={(e) => set('price', e.target.value)}
                       />
+                      {errors.price && <span className="ar-error-msg">{errors.price}</span>}
                     </div>
 
                     <div className="ar-field">
                       <label className="ar-label">Capacité</label>
-
                       <input
                         type="number"
                         className="ar-input"
@@ -740,12 +693,10 @@ function AddRoom() {
                         onChange={(e) => set('capacity', e.target.value)}
                       />
                     </div>
-
                   </div>
 
                   <div className="ar-field">
                     <label className="ar-label">Description</label>
-
                     <textarea
                       className="ar-textarea"
                       value={form.description}
@@ -755,54 +706,33 @@ function AddRoom() {
 
                   <div className="ar-toggle-row">
                     <div>
-                      <div className="ar-toggle-label">
-                        Disponible
-                      </div>
-
-                      <div className="ar-toggle-sub">
-                        Chambre visible dans les résultats
-                      </div>
+                      <div className="ar-toggle-label">Disponible</div>
+                      <div className="ar-toggle-sub">Chambre visible dans les résultats</div>
                     </div>
-
                     <label className="ar-toggle">
                       <input
                         type="checkbox"
                         checked={form.available}
-                        onChange={(e) =>
-                          set('available', e.target.checked)
-                        }
+                        onChange={(e) => set('available', e.target.checked)}
                       />
-
                       <span className="ar-toggle-slider"></span>
                     </label>
                   </div>
 
                 </div>
-
               </div>
 
+              {/* Section 2 — Photos */}
               <div className="ar-section">
-
                 <div className="ar-section-header">
                   <div className="ar-section-num">2</div>
-
-                  <span className="ar-section-title">
-                    Photos
-                  </span>
+                  <span className="ar-section-title">Photos</span>
                 </div>
 
                 <div className="ar-section-body">
-
-                  <div
-                    className="ar-upload-zone"
-                    onClick={() => fileRef.current.click()}
-                  >
+                  <div className="ar-upload-zone" onClick={() => fileRef.current.click()}>
                     <strong>Ajouter des photos</strong>
-
-                    <span>
-                      JPG, PNG, WEBP
-                    </span>
-
+                    <span>JPG, PNG, WEBP</span>
                     <input
                       type="file"
                       multiple
@@ -814,156 +744,90 @@ function AddRoom() {
                   </div>
 
                   {photos.length > 0 && (
-
                     <div className="ar-photo-grid">
-
                       {photos.map((p, i) => (
-
                         <div className="ar-photo-thumb" key={i}>
-
                           <img src={p.url} alt="" />
-
-                          {i === 0 && (
-                            <span className="ar-cover-badge">
-                              Couverture
-                            </span>
-                          )}
-
-                          <button
-                            className="ar-remove"
-                            onClick={() => removePhoto(i)}
-                          >
-                            ×
-                          </button>
-
+                          {i === 0 && <span className="ar-cover-badge">Couverture</span>}
+                          <button className="ar-remove" onClick={() => removePhoto(i)}>×</button>
                         </div>
-
                       ))}
-
                     </div>
-
                   )}
-
                 </div>
-
               </div>
 
+              {/* Section 3 — Équipements */}
               <div className="ar-section">
-
                 <div className="ar-section-header">
                   <div className="ar-section-num">3</div>
-
-                  <span className="ar-section-title">
-                    Équipements
-                  </span>
+                  <span className="ar-section-title">Équipements</span>
                 </div>
 
                 <div className="ar-section-body">
-
                   <div className="ar-amenity-grid">
-
                     {AMENITIES.map((a) => (
-
                       <div
                         key={a.key}
-                        className={`ar-amenity-item ${
-                          form.amenities.includes(a.key)
-                            ? 'selected'
-                            : ''
-                        }`}
+                        className={`ar-amenity-item ${form.amenities.includes(a.key) ? 'selected' : ''}`}
                         onClick={() => toggleAmenity(a.key)}
                       >
                         <span>{a.icon}</span>
                         <span>{a.label}</span>
                       </div>
-
                     ))}
-
                   </div>
-
                 </div>
-
               </div>
 
             </div>
 
+            {/* ── SIDEBAR ────────────────────────────────────────────── */}
             <div className="ar-sidebar">
 
               <div className="ar-preview-card">
-
                 <div className="ar-preview-img">
-
-                  {photos[0] ? (
-                    <img src={photos[0].url} alt="" />
-                  ) : (
-                    <span>Aucune photo</span>
-                  )}
-
+                  {photos[0]
+                    ? <img src={photos[0].url} alt="" />
+                    : <span style={{ color: COLORS.taupe, fontSize: 13 }}>Aucune photo</span>
+                  }
                 </div>
-
                 <div className="ar-preview-body">
-
-                  <div className="ar-preview-type">
-                    {form.type || 'Type'}
+                  <div className="ar-preview-type">{form.type || 'Type'}</div>
+                  <div className="ar-preview-title">{form.title || 'Nom de chambre'}</div>
+                  <div className="ar-preview-location">{form.location || 'Lieu'}</div>
+                  <div className="ar-preview-price">{form.price || 0} MAD</div>
+                  <div className={`ar-preview-status ${form.available ? 'avail' : 'unavail'}`}>
+                    {form.available ? 'Disponible' : 'Indisponible'}
                   </div>
-
-                  <div className="ar-preview-title">
-                    {form.title || 'Nom de chambre'}
-                  </div>
-
-                  <div className="ar-preview-location">
-                    {form.location || 'Lieu'}
-                  </div>
-
-                  <div className="ar-preview-price">
-                    {form.price || 0} MAD
-                  </div>
-
-                  <div
-                    className={`ar-preview-status ${
-                      form.available ? 'avail' : 'unavail'
-                    }`}
-                  >
-                    {form.available
-                      ? 'Disponible'
-                      : 'Indisponible'}
-                  </div>
-
                 </div>
-
               </div>
 
               <div className="ar-submit-area">
-
                 <button
                   className="ar-btn-submit"
                   onClick={handleSubmit}
                   disabled={submitting}
                 >
                   {submitting
-                    ? 'Enregistrement...'
-                    : 'Enregistrer la chambre'}
+                    ? 'Enregistrement…'
+                    : isEdit
+                      ? 'Enregistrer les modifications'
+                      : 'Enregistrer la chambre'
+                  }
                 </button>
-
-                <button
-                  className="ar-btn-cancel"
-                  onClick={() => navigate('/rooms')}
-                >
+                <button className="ar-btn-cancel" onClick={() => navigate('/rooms')}>
                   Annuler
                 </button>
-
               </div>
 
             </div>
 
           </div>
-
         </div>
 
         {toast && (
-          <div className={`ar-toast ${toast.type}`}>
-            {toast.msg}
-          </div>
+          <div className={`ar-toast ${toast.type}`}>{toast.msg}</div>
         )}
 
       </div>
