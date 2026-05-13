@@ -4,6 +4,7 @@ import com.kotbihousing.backend.util.JwtUtil;
 import com.kotbihousing.backend.repository.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
+import org.springframework.http.HttpMethod;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -39,13 +40,26 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(csrf -> csrf.disable())
-            .cors(cors -> {})  // utilise le CorsFilter bean de CorsConfig.java
+            .cors(cors -> cors.configurationSource(request -> {
+                var config = new org.springframework.web.cors.CorsConfiguration();
+                config.setAllowedOrigins(java.util.List.of("http://localhost:5173"));
+                config.setAllowedMethods(java.util.List.of("GET","POST","PUT","DELETE","OPTIONS"));
+                config.setAllowedHeaders(java.util.List.of("*"));
+                config.setAllowCredentials(true);
+                return config;
+            }))
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll()
-                .anyRequest().authenticated()
-            )
+           .authorizeHttpRequests(auth -> auth
+    .requestMatchers("/api/auth/**").permitAll()
+    .requestMatchers(HttpMethod.GET, "/api/rooms").permitAll()           // ← Toutes les chambres (public)
+    .requestMatchers(HttpMethod.GET, "/api/rooms/{id}").permitAll()      // ← Détail chambre (public)
+    .requestMatchers(HttpMethod.GET, "/api/rooms/my-rooms").authenticated() // ← SEULEMENT pour owner connecté
+    .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasRole("OWNER")
+    .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasRole("OWNER")
+    .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasRole("OWNER")
+    .anyRequest().authenticated()
+)
             .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -77,11 +91,12 @@ public class SecurityConfig {
                 String email = jwtUtil.extractEmail(token);
 
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    var user = userRepository.findByEmail(email).orElse(null);
-                    if (user != null) {
+                    String role = jwtUtil.extractRole(token);
+                    System.out.println("=== ROLE: " + role);
+                    if (role != null) {
                         var authToken = new UsernamePasswordAuthenticationToken(
-                            user, null,
-                            AuthorityUtils.createAuthorityList("ROLE_" + user.getRole().name())
+                            email, null,
+                            AuthorityUtils.createAuthorityList("ROLE_" + role)
                         );
                         SecurityContextHolder.getContext().setAuthentication(authToken);
                     }

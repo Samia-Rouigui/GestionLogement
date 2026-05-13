@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { login } from '../services/authService';
 import { useAuth } from '../context/AuthContext';
-import logoImg from '../assets/logo.png';
+import logoImg from '../assets/logo.jpeg';
 import heroImg from '../assets/img1.png';
 
 const C = {
@@ -24,7 +24,11 @@ export default function LoginPage() {
     try {
       const data = await login(form);
       loginUser(data);
-      navigate('/rooms');
+      if (data.role === 'OWNER') {
+        navigate('/rooms');
+      } else {
+        navigate('/');
+      }
     } catch {
       setError('Email ou mot de passe incorrect');
     } finally {
@@ -124,8 +128,6 @@ const s = {
     boxShadow: '0 12px 48px rgba(92,74,74,0.13)',
     border: '0.5px solid #E8C4B8',
   },
-
-  /* LEFT */
   left: {
     flex: '0 0 340px',
     position: 'relative',
@@ -179,8 +181,6 @@ const s = {
     fontWeight: '500',
     textShadow: '0 1px 6px rgba(0,0,0,0.35)',
   },
-
-  /* RIGHT */
   right: {
     flex: 1,
     background: 'white',
@@ -192,7 +192,6 @@ const s = {
   formHeader: { marginBottom: '28px' },
   formTitle: { fontSize: '22px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 6px' },
   formSub: { fontSize: '13px', color: '#9E7B7B', margin: 0 },
-
   label: {
     display: 'block',
     fontSize: '11px',
@@ -216,7 +215,6 @@ const s = {
   },
   forgotRow: { display: 'flex', justifyContent: 'flex-end', marginTop: '-8px', marginBottom: '18px' },
   forgotLink: { fontSize: '12px', color: '#9E7B7B', textDecoration: 'none' },
-
   btn: {
     width: '100%',
     padding: '13px',
