@@ -21,10 +21,16 @@ public class RoomService {
     public Optional<Room> getRoomById(Long id) {
         return roomRepository.findById(id);
     }
+    // ← NOUVEAU : Chambres d'un owner spécifique
+    public List<Room> getRoomsByOwnerId(Long ownerId) {
+        return roomRepository.findByOwnerId(ownerId);
+    }
+
 
     public Room createRoom(Room room) {
         return roomRepository.save(room);
     }
+    
 
     public Room updateRoom(Long id, Room roomDetails) {
         Room room = roomRepository.findById(id)

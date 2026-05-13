@@ -7,35 +7,68 @@ import { AuthProvider } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import ProtectedRoute from './components/ProtectedRoute';
+import StudentDashboard from './pages/StudentDashboard';
+import StudentProfile from './pages/StudentProfile';
+import RequestForm from './pages/RequestForm';
+import OwnerProfile from './pages/OwnerProfile';
+
 
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Pages publiques */}
+
+          {/* ── PAGE PRINCIPALE : Dashboard étudiant (PUBLIC) ── */}
+          <Route path="/" element={<StudentDashboard />} />
+
+          {/* ── AUTH ── */}
           <Route path="/login"    element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
-          {/* Redirection racine → login */}
-          <Route path="/" element={<Navigate to="/login" replace />} />
+          {/* ── ÉTUDIANT CONNECTÉ (role: CLIENT) ── */}
+          <Route path="/profile" element={
+            <ProtectedRoute requiredRole="CLIENT">
+              <StudentProfile />
+            </ProtectedRoute>
+          } />
+          <Route path="/request/:id" element={
+            <ProtectedRoute requiredRole="CLIENT">
+              <RequestForm />
+            </ProtectedRoute>
+          } />
 
-          {/* Pages protégées (nécessitent d'être connecté) */}
+          {/* ── OWNER : Gestion des chambres ── */}
           <Route path="/rooms" element={
-            <ProtectedRoute><RoomList /></ProtectedRoute>
+            <ProtectedRoute requiredRole="OWNER">
+              <RoomList />
+            </ProtectedRoute>
           } />
           <Route path="/rooms/:id" element={
-            <ProtectedRoute><RoomDetail /></ProtectedRoute>
+            <ProtectedRoute requiredRole="OWNER">
+              <RoomDetail />
+            </ProtectedRoute>
           } />
           <Route path="/add-room" element={
-            <ProtectedRoute><RoomForm /></ProtectedRoute>
+            <ProtectedRoute requiredRole="OWNER">
+              <RoomForm />
+            </ProtectedRoute>
           } />
           <Route path="/edit-room/:id" element={
-            <ProtectedRoute><RoomForm /></ProtectedRoute>
+            <ProtectedRoute requiredRole="OWNER">
+              <RoomForm />
+            </ProtectedRoute>
           } />
+           Dans les routes, ajoute :
+<Route path="/owner-profile" element={
+  <ProtectedRoute requiredRole="OWNER">
+    <OwnerProfile />
+  </ProtectedRoute>
+} />
 
-          {/* Route inconnue → login */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          {/* ── FALLBACK ── */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+
         </Routes>
       </BrowserRouter>
     </AuthProvider>

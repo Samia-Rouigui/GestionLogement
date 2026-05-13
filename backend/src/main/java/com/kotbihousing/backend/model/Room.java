@@ -3,6 +3,7 @@ package com.kotbihousing.backend.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+
 @Entity
 @Table(name = "rooms")
 @Data
@@ -36,4 +37,14 @@ public class Room {
 
     @Column(columnDefinition = "TEXT")
     private String amenities;
+    
+    // ← NOUVEAU : ID du propriétaire qui a créé la chambre
+    @Column(nullable = false)
+    private Long ownerId;
+
+    // ← NOUVEAU : Nom du propriétaire (pour affichage frontend)
+    private String ownerName;
 }
+
+
+

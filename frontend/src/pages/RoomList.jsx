@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { getAllRooms, deleteRoom } from '../services/roomService';
+import { deleteRoom } from '../services/roomService';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme';
 
 const cssStyles = `
@@ -11,15 +13,15 @@ const cssStyles = `
     color: ${COLORS.dark};
   }
 
- .rl-header {
-  background: ${COLORS.cream};
-  padding: 0.8rem 2rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  border-bottom: 0.5px solid ${COLORS.blush};
-}
+  .rl-header {
+    background: ${COLORS.cream};
+    padding: 0.8rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 0.5px solid ${COLORS.blush};
+  }
 
   .rl-header-left h1 {
     font-size: 2.8rem;
@@ -46,6 +48,7 @@ const cssStyles = `
     font-size: 13px;
     font-weight: 500;
     padding: 11px 22px;
+    margin: 0;
     border: none;
     border-radius: 10px;
     cursor: pointer;
@@ -402,20 +405,29 @@ const cssStyles = `
 const FILTERS = ['Toutes', 'Disponibles', 'Indisponibles'];
 
 function RoomList() {
-  const [rooms, setRooms]               = useState([]);
-  const [loading, setLoading]           = useState(true);
-  const [filter, setFilter]             = useState('Toutes');
-  const [search, setSearch]             = useState('');
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('Toutes');
+  const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const navigate = useNavigate();
+  const { user } = useAuth(); // ← utilisateur connecté
+  const token = localStorage.getItem('token'); // ← récupération du token
 
-  useEffect(() => { fetchRooms(); }, []);
+  useEffect(() => {
+    fetchRooms();
+  }, []);
 
   const fetchRooms = async () => {
     setLoading(true);
     try {
-      const response = await getAllRooms();
+      const response = await axios.get('http://localhost:8080/api/rooms/my-rooms', {
+        headers: { Authorization: `Bearer ${token}` }
+      });
       setRooms(response.data);
+    } catch (err) {
+      console.error('Erreur lors du chargement des chambres:', err);
+      setRooms([]);
     } finally {
       setLoading(false);
     }
@@ -423,15 +435,19 @@ function RoomList() {
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
-    await deleteRoom(deleteTarget.id);
-    setDeleteTarget(null);
-    fetchRooms();
+    try {
+      await deleteRoom(deleteTarget.id);
+      setDeleteTarget(null);
+      fetchRooms();
+    } catch (err) {
+      console.error('Erreur lors de la suppression:', err);
+    }
   };
 
   const filtered = rooms.filter((r) => {
     const matchFilter =
       filter === 'Toutes' ||
-      (filter === 'Disponibles'   &&  r.available) ||
+      (filter === 'Disponibles' && r.available) ||
       (filter === 'Indisponibles' && !r.available);
     const q = search.toLowerCase();
     const matchSearch =
@@ -445,22 +461,32 @@ function RoomList() {
     <>
       <style>{cssStyles}</style>
       <div className="rl-root">
-
-        {/* Header */}
         <header className="rl-header">
-  <div className="rl-header-left">
-    <img src="/logo.png" alt="KotbiHousing" style={{ height: '100px', width: 'auto', objectFit: 'contain' }} />
-  </div>
-  <button className="rl-btn-add" onClick={() => navigate('/add-room')}>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-      <line x1="12" y1="5" x2="12" y2="19"/>
-      <line x1="5" y1="12" x2="19" y2="12"/>
-    </svg>
-    Ajouter une chambre
-  </button>
-</header>
+          <div className="rl-header-left">
+            <img src="/logo.png" alt="KotbiHousing" style={{ height: '100px', width: 'auto', objectFit: 'contain' }} />
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <button
+              className="rl-btn-add"
+              onClick={() => navigate('/owner-profile')}
+              style={{ borderRadius: '100px 100 100 100px', borderRight: '1px solid rgba(255,255,255,0.3)' }}
+            >
+              👤 Mon profil
+            </button>
+            <button
+              className="rl-btn-add"
+              onClick={() => navigate('/add-room')}
+              style={{ borderRadius: '100 100px 100px 100' }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Ajouter une chambre
+            </button>
+          </div>
+        </header>
 
-        {/* Toolbar */}
         <div className="rl-toolbar">
           <div className="rl-filters">
             {FILTERS.map((f) => (
@@ -476,8 +502,8 @@ function RoomList() {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <div className="rl-search">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
               <input
                 type="text"
@@ -492,7 +518,6 @@ function RoomList() {
           </div>
         </div>
 
-        {/* Grid */}
         <main className="rl-body">
           {loading ? (
             <div className="rl-empty">
@@ -501,8 +526,8 @@ function RoomList() {
           ) : filtered.length === 0 ? (
             <div className="rl-empty">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                <rect x="3" y="3" width="18" height="18" rx="2"/>
-                <path d="M9 9h6M9 12h6M9 15h4"/>
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M9 9h6M9 12h6M9 15h4" />
               </svg>
               <strong>Aucune chambre trouvée</strong>
               <p>Essayez d'ajuster vos filtres ou votre recherche.</p>
@@ -516,16 +541,15 @@ function RoomList() {
                   style={{ animationDelay: `${i * 0.06}s` }}
                   onClick={() => navigate(`/rooms/${room.id}`)}
                 >
-                  {/* Image */}
                   <div className="rl-card-img">
                     {room.imageUrl ? (
                       <img src={room.imageUrl} alt={room.title} />
                     ) : (
                       <div className="rl-card-img-placeholder">
                         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                          <rect x="3" y="3" width="18" height="18" rx="2"/>
-                          <circle cx="8.5" cy="8.5" r="1.5"/>
-                          <polyline points="21 15 16 10 5 21"/>
+                          <rect x="3" y="3" width="18" height="18" rx="2" />
+                          <circle cx="8.5" cy="8.5" r="1.5" />
+                          <polyline points="21 15 16 10 5 21" />
                         </svg>
                         <span>Aucune photo</span>
                       </div>
@@ -535,7 +559,6 @@ function RoomList() {
                     </span>
                   </div>
 
-                  {/* Body */}
                   <div className="rl-card-body">
                     <h3 className="rl-card-title">{room.title}</h3>
                     {room.description && (
@@ -565,10 +588,10 @@ function RoomList() {
                         onClick={(e) => { e.stopPropagation(); setDeleteTarget(room); }}
                       >
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <polyline points="3 6 5 6 21 6"/>
-                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                          <path d="M10 11v6M14 11v6"/>
-                          <path d="M9 6V4h6v2"/>
+                          <polyline points="3 6 5 6 21 6" />
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                          <path d="M10 11v6M14 11v6" />
+                          <path d="M9 6V4h6v2" />
                         </svg>
                         Supprimer
                       </button>
@@ -580,7 +603,6 @@ function RoomList() {
           )}
         </main>
 
-        {/* Modal suppression */}
         {deleteTarget && (
           <div className="rl-modal-overlay" onClick={() => setDeleteTarget(null)}>
             <div className="rl-modal" onClick={(e) => e.stopPropagation()}>
