@@ -9,8 +9,12 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Long> {
+<<<<<<< Updated upstream
 
     @Query("SELECT r FROM Room r WHERE r.ownerId = :ownerId")
     List<Room> findByOwnerId(@Param("ownerId") Long ownerId);
 
+=======
+    List<Room> findByOwnerId(Long ownerId);
+>>>>>>> Stashed changes
 }
