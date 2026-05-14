@@ -28,11 +28,7 @@ public class RoomController {
         return roomService.getAllRooms();
     }
 
-<<<<<<< Updated upstream
     // GET chambres de l'owner connecté — AUTH REQUIRED
-=======
-    // GET chambres de l'owner connecté — BESOIN AUTH
->>>>>>> Stashed changes
     @GetMapping("/my-rooms")
     public ResponseEntity<?> getMyRooms(Authentication authentication) {
         if (authentication == null) {
@@ -43,14 +39,11 @@ public class RoomController {
         User owner = userService.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found: " + email));
 
-<<<<<<< Updated upstream
         // Vérifier que c'est un OWNER
         if (owner.getRole() != User.Role.OWNER) {
             return ResponseEntity.status(403).body("Accès refusé");
         }
 
-=======
->>>>>>> Stashed changes
         return ResponseEntity.ok(roomService.getRoomsByOwnerId(owner.getId()));
     }
 
@@ -75,15 +68,9 @@ public class RoomController {
 
         room.setOwnerId(owner.getId());
         room.setOwnerName(owner.getFullName());
-<<<<<<< Updated upstream
-=======
 
         Room created = roomService.createRoom(room);
         return ResponseEntity.ok(created);
-    }
->>>>>>> Stashed changes
-
-        return ResponseEntity.ok(roomService.createRoom(room));
     }
 
     // PUT modifier un room — OWNER ONLY
@@ -102,15 +89,9 @@ public class RoomController {
         Room existing = roomService.getRoomById(id)
                 .orElseThrow(() -> new RuntimeException("Room not found: " + id));
 
-<<<<<<< Updated upstream
         if (!existing.getOwnerId().equals(currentUser.getId())
                 && currentUser.getRole() != User.Role.ADMIN) {
-            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire");
-=======
-        // Vérifier que l'owner modifie SA chambre (ou admin)
-        if (!existing.getOwnerId().equals(currentUser.getId()) && currentUser.getRole() != User.Role.ADMIN) {
             return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire de cette chambre");
->>>>>>> Stashed changes
         }
 
         return ResponseEntity.ok(roomService.updateRoom(id, room));
@@ -130,15 +111,9 @@ public class RoomController {
         Room existing = roomService.getRoomById(id)
                 .orElseThrow(() -> new RuntimeException("Room not found: " + id));
 
-<<<<<<< Updated upstream
         if (!existing.getOwnerId().equals(currentUser.getId())
                 && currentUser.getRole() != User.Role.ADMIN) {
-            return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire");
-=======
-        // Vérifier que l'owner supprime SA chambre (ou admin)
-        if (!existing.getOwnerId().equals(currentUser.getId()) && currentUser.getRole() != User.Role.ADMIN) {
             return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire de cette chambre");
->>>>>>> Stashed changes
         }
 
         roomService.deleteRoom(id);
