@@ -20,8 +20,28 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  // ✅ AJOUTE CETTE FONCTION
+  const changePassword = async ({ currentPassword, newPassword }) => {
+    const token = localStorage.getItem('token');
+
+    const response = await fetch('http://localhost:8080/api/user/change-password', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loginUser, logoutUser }}>
+    // ✅ AJOUTE changePassword ICI
+    <AuthContext.Provider value={{ user, loginUser, logoutUser, changePassword }}>
       {children}
     </AuthContext.Provider>
   );
