@@ -140,29 +140,6 @@ const styles = `
   .rd-status-badge.avail   { background: rgba(42,107,63,.35);  color: #6DBF8A; border: 1px solid rgba(109,191,138,.25); }
   .rd-status-badge.unavail { background: rgba(176,98,58,.35);  color: #E8845C; border: 1px solid rgba(232,132,92,.25); }
 
-  .rd-photos-strip {
-    display: flex;
-    gap: 6px;
-    padding: 12px 2.5rem;
-    background: #EFEBE4;
-    border-bottom: 1px solid #E0DBD3;
-    overflow-x: auto;
-  }
-
-  .rd-photo-thumb {
-    width: 72px; height: 54px;
-    border-radius: 2px;
-    overflow: hidden;
-    cursor: pointer;
-    border: 2px solid transparent;
-    flex-shrink: 0;
-    transition: border-color .15s, opacity .15s;
-    opacity: .7;
-  }
-  .rd-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .rd-photo-thumb.active { border-color: #C8A96E; opacity: 1; }
-  .rd-photo-thumb:hover { opacity: 1; }
-
   .rd-layout {
     display: grid;
     grid-template-columns: 1fr 320px;
@@ -496,7 +473,6 @@ const styles = `
     .rd-hero-title { font-size: 1.6rem; }
     .rd-hero-topbar { padding: 1rem 1.5rem; }
     .rd-hero-bottom { padding: 1rem 1.5rem; }
-    .rd-photos-strip { padding: 10px 1.5rem; }
     .rd-layout { grid-template-columns: 1fr; padding: 1.5rem; }
     .rd-sidebar { position: static; }
     .rd-stats { grid-template-columns: repeat(2, 1fr); }
@@ -504,30 +480,45 @@ const styles = `
 `;
 
 const AMENITY_MAP = {
-  wifi:      { label: 'Wi-Fi',         icon: '📶' },
-  clim:      { label: 'Climatisation', icon: '❄️' },
-  tv:        { label: 'Télévision',    icon: '📺' },
-  parking:   { label: 'Parking',       icon: '🅿️' },
-  breakfast: { label: 'Petit-déjeuner',icon: '☕' },
-  pool:      { label: 'Piscine',       icon: '🏊' },
-  gym:       { label: 'Salle de sport',icon: '🏋️' },
-  spa:       { label: 'Spa',           icon: '🧖' },
+  wifi:      { label: 'Wi-Fi',          icon: '📶' },
+  clim:      { label: 'Climatisation',  icon: '❄️' },
+  tv:        { label: 'Télévision',     icon: '📺' },
+  parking:   { label: 'Parking',        icon: '🅿️' },
+  breakfast: { label: 'Petit-déjeuner', icon: '☕' },
+  pool:      { label: 'Piscine',        icon: '🏊' },
+  gym:       { label: 'Salle de sport', icon: '🏋️' },
+  spa:       { label: 'Spa',            icon: '🧖' },
+};
+
+// ── Parse amenities de façon sécurisée ──────────────────────────────────────
+// Gère 3 cas :
+//   1. Déjà un tableau  → retourner tel quel
+//   2. JSON string      → ["wifi","clim"]  → parser
+//   3. Texte libre      → "WiFi, Ventilation" → tableau vide (format inconnu)
+const parseAmenities = (raw) => {
+  if (Array.isArray(raw)) return raw;
+  if (typeof raw !== 'string' || !raw.trim()) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 };
 
 function RoomDetail() {
-  const { id } = useParams();
-  const navigate = useNavigate();
+  const { id }       = useParams();
+  const navigate     = useNavigate();
 
-  const [room, setRoom]           = useState(null);
-  const [loading, setLoading]     = useState(true);
-  const [error, setError]         = useState(null);
+  const [room,        setRoom]        = useState(null);
+  const [loading,     setLoading]     = useState(true);
+  const [error,       setError]       = useState(null);
   const [activePhoto, setActivePhoto] = useState(0);
-  const [showDelete, setShowDelete]   = useState(false);
-  const [deleting, setDeleting]       = useState(false);
-  const [toast, setToast]             = useState(null);
-
-  const [checkIn, setCheckIn]   = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  const [showDelete,  setShowDelete]  = useState(false);
+  const [deleting,    setDeleting]    = useState(false);
+  const [toast,       setToast]       = useState(null);
+  const [checkIn,     setCheckIn]     = useState('');
+  const [checkOut,    setCheckOut]    = useState('');
 
   useEffect(() => {
     const fetchRoom = async () => {
@@ -571,10 +562,8 @@ function RoomDetail() {
 
   const total = nights * (room?.price || 0);
 
-  // ── FIX : utilise imageUrl retourné par le backend ──
-  // room.photos n'existe pas → on construit un tableau depuis imageUrl
-  const photos = room?.imageUrl ? [room.imageUrl] : [];
-  const currentPhoto = photos[activePhoto]; // string base64 ou URL
+  const photos       = room?.imageUrl ? [room.imageUrl] : [];
+  const currentPhoto = photos[activePhoto];
 
   // ── Loading ──
   if (loading) return (
@@ -596,7 +585,9 @@ function RoomDetail() {
       <div className="rd-root">
         <div className="rd-center">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" style={{ opacity: .4 }}>
-            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
           <p style={{ fontSize: 14 }}>{error}</p>
           <button
@@ -610,9 +601,8 @@ function RoomDetail() {
     </>
   );
 
-  const amenities = Array.isArray(room.amenities)
-    ? room.amenities
-    : (typeof room.amenities === 'string' ? JSON.parse(room.amenities || '[]') : []);
+  // ── FIX : parsing sécurisé des amenities ──
+  const amenities = parseAmenities(room.amenities);
 
   return (
     <>
@@ -774,7 +764,7 @@ function RoomDetail() {
                   { key: 'Type',          val: room.type || '—',        icon: '🏷️' },
                   { key: 'Lieu',          val: room.location || '—',    icon: '📍' },
                   { key: 'Capacité',      val: room.capacity ? `${room.capacity} personne(s)` : '—', icon: '👥' },
-                  { key: 'Surface',       val: room.surface ? `${room.surface} m²` : '—', icon: '📐' },
+                  { key: 'Surface',       val: room.surface  ? `${room.surface} m²`           : '—', icon: '📐' },
                   { key: 'Disponibilité', val: room.available ? 'Disponible' : 'Indisponible', icon: '📅' },
                 ].map(({ key, val, icon }) => (
                   <div className="rd-info-row" key={key}>
