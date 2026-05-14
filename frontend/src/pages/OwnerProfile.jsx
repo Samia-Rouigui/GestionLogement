@@ -98,7 +98,6 @@ const css = `
     border: 0.5px solid ${C.blush}; letter-spacing: .04em;
   }
 
-  /* ── NAVIGATION TABS ── */
   .op-nav-tabs {
     background: #fff; border: 0.5px solid ${C.blush}; border-radius: 16px;
     padding: 0.5rem; box-shadow: 0 4px 24px rgba(92,74,74,0.06);
@@ -228,7 +227,6 @@ const css = `
   }
   .op-btn-cancel-inline:hover { background: ${C.light}; }
 
-  /* ── REQUESTS / DEMANDES ── */
   .op-requests-card {
     background: #fff; border: 0.5px solid ${C.blush}; border-radius: 20px;
     overflow: hidden; box-shadow: 0 4px 24px rgba(92,74,74,0.06);
@@ -244,34 +242,19 @@ const css = `
   .op-request-row:hover { background: ${C.light}; }
 
   .op-request-info { flex: 1; min-width: 0; }
-  .op-request-room {
-    font-size: 15px; font-weight: 600; color: ${C.dark};
-    margin: 0 0 4px;
-  }
-  .op-request-student {
-    font-size: 13px; color: ${C.muted}; margin: 0 0 4px;
-  }
-  .op-request-date {
-    font-size: 11px; color: ${C.muted}; font-style: italic;
-  }
+  .op-request-room { font-size: 15px; font-weight: 600; color: ${C.dark}; margin: 0 0 4px; }
+  .op-request-student { font-size: 13px; color: ${C.muted}; margin: 0 0 4px; }
+  .op-request-date { font-size: 11px; color: ${C.muted}; font-style: italic; }
 
   .op-request-status {
     padding: 5px 14px; border-radius: 20px; font-size: 12px;
     font-weight: 600; letter-spacing: .02em; flex-shrink: 0;
   }
-  .op-request-status.pending {
-    background: #FFF8E1; color: #F59E0B;
-  }
-  .op-request-status.accepted {
-    background: #E8F5E9; color: #388E3C;
-  }
-  .op-request-status.rejected {
-    background: #FEECEC; color: #C62828;
-  }
+  .op-request-status.pending  { background: #FFF8E1; color: #F59E0B; }
+  .op-request-status.accepted { background: #E8F5E9; color: #388E3C; }
+  .op-request-status.rejected { background: #FEECEC; color: #C62828; }
 
-  .op-request-actions {
-    display: flex; gap: 6px; flex-shrink: 0;
-  }
+  .op-request-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
   .op-btn-accept {
     font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
@@ -287,14 +270,11 @@ const css = `
   }
   .op-btn-reject:hover { background: #FFCDD2; }
 
-  .op-empty-requests {
-    text-align: center; padding: 3rem 2rem; color: ${C.muted};
-  }
+  .op-empty-requests { text-align: center; padding: 3rem 2rem; color: ${C.muted}; }
   .op-empty-requests-icon { font-size: 40px; margin-bottom: 12px; }
   .op-empty-requests-title { font-size: 16px; font-weight: 600; color: ${C.mauve}; margin-bottom: 4px; }
   .op-empty-requests-sub { font-size: 13px; }
 
-  /* ── Modal ── */
   .op-modal-overlay {
     position: fixed; inset: 0; background: rgba(92,74,74,.45);
     display: flex; align-items: center; justify-content: center;
@@ -372,6 +352,7 @@ const css = `
   }
 `;
 
+// ── PASSWORD STRENGTH ──────────────────────────────────────────────────────────
 function PasswordStrength({ password }) {
   if (!password) return null;
   let score = 0;
@@ -401,11 +382,15 @@ function PasswordStrength({ password }) {
   );
 }
 
+// ── PASSWORD MODAL ─────────────────────────────────────────────────────────────
 function PasswordModal({ onClose }) {
-  const [form, setForm] = useState({ current: '', next: '', confirm: '' });
-  const [errors, setErrors] = useState({});
+  // ✅ Récupère changePassword depuis le context
+  const { changePassword } = useAuth();
+
+  const [form,    setForm]    = useState({ current: '', next: '', confirm: '' });
+  const [errors,  setErrors]  = useState({});
   const [loading, setLoading] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done,    setDone]    = useState(false);
 
   const validate = () => {
     const e = {};
@@ -413,21 +398,24 @@ function PasswordModal({ onClose }) {
     if (!form.next)                 e.next    = 'Requis';
     else if (form.next.length < 6)  e.next    = 'Minimum 6 caractères';
     if (form.next !== form.confirm) e.confirm = 'Ne correspondent pas';
-    if (form.next === form.current) e.next    = 'Doit être différent';
+    if (form.next === form.current && form.current) e.next = 'Doit être différent';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
+  // ✅ handleSubmit connecté au vrai backend
   const handleSubmit = async () => {
     if (!validate()) return;
     setLoading(true);
     try {
-      // TODO: await changePassword({ currentPassword: form.current, newPassword: form.next });
-      await new Promise(r => setTimeout(r, 1000));
+      await changePassword({
+        currentPassword: form.current,
+        newPassword:     form.next,
+      });
       setDone(true);
       setTimeout(onClose, 2500);
-    } catch {
-      setErrors({ submit: 'Mot de passe actuel incorrect ou erreur serveur.' });
+    } catch (err) {
+      setErrors({ submit: err.message || 'Mot de passe actuel incorrect ou erreur serveur.' });
     } finally {
       setLoading(false);
     }
@@ -478,7 +466,9 @@ function PasswordModal({ onClose }) {
                 {errors.confirm && <span className="op-modal-error">{errors.confirm}</span>}
               </div>
               <div className="op-modal-actions">
-                <button className="op-modal-btn-cancel" onClick={onClose} disabled={loading}>Annuler</button>
+                <button className="op-modal-btn-cancel" onClick={onClose} disabled={loading}>
+                  Annuler
+                </button>
                 <button className="op-modal-btn-confirm" onClick={handleSubmit} disabled={loading}>
                   {loading ? 'Vérification…' : 'Confirmer'}
                 </button>
@@ -491,54 +481,42 @@ function PasswordModal({ onClose }) {
   );
 }
 
-/* ── MOCK DATA POUR LES DEMANDES ── */
+// ── MOCK DATA ──────────────────────────────────────────────────────────────────
 const MOCK_REQUESTS = [
-  { id: 1, roomTitle: 'Chambre Jasmin', studentName: 'Chaima El Amrani', studentEmail: 'chaima@gmail.com', date: '2025-05-10', status: 'pending' },
-  { id: 2, roomTitle: 'Studio Atlas', studentName: 'Karim Benali', studentEmail: 'karim@email.com', date: '2025-05-12', status: 'pending' },
-  { id: 3, roomTitle: 'Chambre Rose', studentName: 'Fatima Zahra', studentEmail: 'fatima@email.com', date: '2025-04-28', status: 'accepted' },
-  { id: 4, roomTitle: 'Chambre Jasmin', studentName: 'Youssef Alaoui', studentEmail: 'youssef@email.com', date: '2025-04-15', status: 'rejected' },
+  { id: 1, roomTitle: 'Chambre Jasmin', studentName: 'Chaima El Amrani', studentEmail: 'chaima@gmail.com',  date: '2025-05-10', status: 'pending'  },
+  { id: 2, roomTitle: 'Studio Atlas',   studentName: 'Karim Benali',     studentEmail: 'karim@email.com',   date: '2025-05-12', status: 'pending'  },
+  { id: 3, roomTitle: 'Chambre Rose',   studentName: 'Fatima Zahra',     studentEmail: 'fatima@email.com',  date: '2025-04-28', status: 'accepted' },
+  { id: 4, roomTitle: 'Chambre Jasmin', studentName: 'Youssef Alaoui',   studentEmail: 'youssef@email.com', date: '2025-04-15', status: 'rejected' },
 ];
 
-const STATUS_LABELS = {
-  pending:  'En attente',
-  accepted: 'Acceptée',
-  rejected: 'Refusée',
-};
+const STATUS_LABELS = { pending: 'En attente', accepted: 'Acceptée', rejected: 'Refusée' };
 
+// ── OWNER PROFILE ──────────────────────────────────────────────────────────────
 export default function OwnerProfile() {
   const { user, logoutUser } = useAuth();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState('profil');
-  const [profileData, setProfileData] = useState({
+  const [activeTab,     setActiveTab]     = useState('profil');
+  const [profileData,   setProfileData]   = useState({
     fullName: user?.fullName || '',
     email:    user?.email    || '',
     phone:    user?.phone    || '',
     city:     user?.city     || '',
   });
-  const [requests, setRequests] = useState(MOCK_REQUESTS);
-
-  const [editingField, setEditingField] = useState(null);
-  const [tempValue,    setTempValue]    = useState('');
-  const [saving,       setSaving]       = useState(false);
-  const [alert,        setAlert]        = useState({ text: '', type: '' });
-  const [showPwdModal, setShowPwdModal] = useState(false);
+  const [requests,      setRequests]      = useState(MOCK_REQUESTS);
+  const [editingField,  setEditingField]  = useState(null);
+  const [tempValue,     setTempValue]     = useState('');
+  const [saving,        setSaving]        = useState(false);
+  const [alert,         setAlert]         = useState({ text: '', type: '' });
+  const [showPwdModal,  setShowPwdModal]  = useState(false);
 
   if (!user) { navigate('/login'); return null; }
 
-  const startEdit = (field) => {
-    setEditingField(field);
-    setTempValue(profileData[field]);
-    setAlert({ text: '', type: '' });
-  };
-
-  const cancelEdit = () => { setEditingField(null); setTempValue(''); };
+  const startEdit  = (field) => { setEditingField(field); setTempValue(profileData[field]); setAlert({ text: '', type: '' }); };
+  const cancelEdit = ()      => { setEditingField(null);  setTempValue(''); };
 
   const saveField = async (field) => {
-    if (!tempValue.trim()) {
-      setAlert({ text: 'Ce champ ne peut pas être vide.', type: 'error' });
-      return;
-    }
+    if (!tempValue.trim()) { setAlert({ text: 'Ce champ ne peut pas être vide.', type: 'error' }); return; }
     setSaving(true);
     try {
       // TODO: await updateProfile({ [field]: tempValue });
@@ -569,14 +547,13 @@ export default function OwnerProfile() {
   };
 
   const fields = [
-    { key: 'fullName', label: 'Nom complet',    type: 'text',  placeholder: 'Votre nom complet' },
-    { key: 'email',    label: 'Adresse e-mail', type: 'email', placeholder: 'email@exemple.com' },
-    { key: 'phone',    label: 'Téléphone',      type: 'tel',   placeholder: '+212 6XX XXX XXX' },
-    { key: 'city',     label: 'Ville',          type: 'text',  placeholder: 'Ex : Marrakech' },
+    { key: 'fullName', label: 'Nom complet',    type: 'text',  placeholder: 'Votre nom complet'  },
+    { key: 'email',    label: 'Adresse e-mail', type: 'email', placeholder: 'email@exemple.com'  },
+    { key: 'phone',    label: 'Téléphone',      type: 'tel',   placeholder: '+212 6XX XXX XXX'   },
+    { key: 'city',     label: 'Ville',          type: 'text',  placeholder: 'Ex : Marrakech'     },
   ];
 
-  const initial = (user.fullName || user.email || 'O')[0].toUpperCase();
-
+  const initial      = (user.fullName || user.email || 'O')[0].toUpperCase();
   const pendingCount = requests.filter(r => r.status === 'pending').length;
 
   return (
@@ -615,7 +592,6 @@ export default function OwnerProfile() {
               <span className="op-badge">🏠 Propriétaire</span>
             </div>
 
-            {/* Navigation Tabs */}
             <div className="op-nav-tabs">
               <button
                 className={`op-nav-tab ${activeTab === 'profil' ? 'active' : ''}`}
@@ -632,13 +608,8 @@ export default function OwnerProfile() {
                 Demandes
                 {pendingCount > 0 && (
                   <span style={{
-                    marginLeft: 'auto',
-                    background: C.mauve,
-                    color: '#fff',
-                    fontSize: '11px',
-                    fontWeight: '600',
-                    padding: '2px 8px',
-                    borderRadius: '10px',
+                    marginLeft: 'auto', background: C.mauve, color: '#fff',
+                    fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '10px',
                   }}>
                     {pendingCount}
                   </span>
@@ -651,8 +622,7 @@ export default function OwnerProfile() {
               <button className="op-btn-pwd" onClick={() => setShowPwdModal(true)}>
                 🔒 Changer le mot de passe
               </button>
-              <button className="op-btn-logout"
-                onClick={() => { logoutUser(); navigate('/'); }}>
+              <button className="op-btn-logout" onClick={() => { logoutUser(); navigate('/'); }}>
                 Déconnexion
               </button>
             </div>
@@ -660,6 +630,8 @@ export default function OwnerProfile() {
 
           {/* Main */}
           <main className="op-main">
+
+            {/* ── ONGLET PROFIL ── */}
             {activeTab === 'profil' && (
               <>
                 <div>
@@ -667,9 +639,7 @@ export default function OwnerProfile() {
                   <p className="op-page-sub">Modifiez vos informations personnelles champ par champ.</p>
                 </div>
 
-                {alert.text && (
-                  <div className={`op-alert ${alert.type}`}>{alert.text}</div>
-                )}
+                {alert.text && <div className={`op-alert ${alert.type}`}>{alert.text}</div>}
 
                 <div className="op-fields-card">
                   <div className="op-card-header">
@@ -686,10 +656,7 @@ export default function OwnerProfile() {
                             className="op-field-input"
                             value={tempValue}
                             onChange={e => setTempValue(e.target.value)}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') saveField(f.key);
-                              if (e.key === 'Escape') cancelEdit();
-                            }}
+                            onKeyDown={e => { if (e.key === 'Enter') saveField(f.key); if (e.key === 'Escape') cancelEdit(); }}
                             disabled={saving}
                           />
                           <div className="op-field-actions">
@@ -722,6 +689,7 @@ export default function OwnerProfile() {
               </>
             )}
 
+            {/* ── ONGLET DEMANDES ── */}
             {activeTab === 'demandes' && (
               <>
                 <div>
@@ -729,9 +697,7 @@ export default function OwnerProfile() {
                   <p className="op-page-sub">Gérez les demandes de location pour vos chambres.</p>
                 </div>
 
-                {alert.text && (
-                  <div className={`op-alert ${alert.type}`}>{alert.text}</div>
-                )}
+                {alert.text && <div className={`op-alert ${alert.type}`}>{alert.text}</div>}
 
                 <div className="op-requests-card">
                   <div className="op-card-header">
@@ -753,30 +719,16 @@ export default function OwnerProfile() {
                       <div className="op-request-row" key={req.id}>
                         <div className="op-request-info">
                           <div className="op-request-room">🏠 {req.roomTitle}</div>
-                          <div className="op-request-student">
-                            👤 {req.studentName} · {req.studentEmail}
-                          </div>
+                          <div className="op-request-student">👤 {req.studentName} · {req.studentEmail}</div>
                           <div className="op-request-date">📅 Demande du {req.date}</div>
                         </div>
-
                         <span className={`op-request-status ${req.status}`}>
                           {STATUS_LABELS[req.status]}
                         </span>
-
                         {req.status === 'pending' && (
                           <div className="op-request-actions">
-                            <button
-                              className="op-btn-accept"
-                              onClick={() => handleAccept(req.id)}
-                            >
-                              ✅ Accepter
-                            </button>
-                            <button
-                              className="op-btn-reject"
-                              onClick={() => handleReject(req.id)}
-                            >
-                              ❌ Refuser
-                            </button>
+                            <button className="op-btn-accept" onClick={() => handleAccept(req.id)}>✅ Accepter</button>
+                            <button className="op-btn-reject" onClick={() => handleReject(req.id)}>❌ Refuser</button>
                           </div>
                         )}
                       </div>
@@ -788,6 +740,7 @@ export default function OwnerProfile() {
           </main>
         </div>
 
+        {/* Modal mot de passe */}
         {showPwdModal && <PasswordModal onClose={() => setShowPwdModal(false)} />}
       </div>
     </>
