@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import logoImg from '../assets/m.png';
-import bgImg from '../assets/img1.png'; // ← TON IMAGE DE FOND (à placer dans assets/)
+import bgImg from '../assets/img1.png';
 
 const C = {
   blush: '#E8C4B8', cream: '#F2EDE4', mauve: '#9E7B7B',
@@ -234,6 +234,9 @@ function ProfileTab({ user }) {
 
 /* ── MODAL: CHANGEMENT DE MOT DE PASSE ── */
 function PasswordModal({ onClose }) {
+  // ✅ MODIFICATION 1 : récupérer changePassword depuis useAuth
+  const { changePassword } = useAuth();
+
   const [form, setForm] = useState({
     currentPassword: '',
     newPassword: '',
@@ -254,17 +257,26 @@ function PasswordModal({ onClose }) {
     return Object.keys(errs).length === 0;
   };
 
+  // ✅ MODIFICATION 2 : appel réel à l'API via changePassword
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
     setLoading(true);
     try {
-      await new Promise(r => setTimeout(r, 1000));
+      await changePassword({
+        currentPassword: form.currentPassword,
+        newPassword: form.newPassword,
+      });
       setStep(2);
       setTimeout(() => onClose(), 2500);
     } catch (err) {
-      setErrors({ submit: 'Mot de passe actuel incorrect ou erreur serveur.' });
+      const msg = err.message || '';
+      if (msg.includes('incorrect') || msg.includes('401')) {
+        setErrors({ submit: 'Mot de passe actuel incorrect.' });
+      } else {
+        setErrors({ submit: 'Erreur serveur. Réessayez plus tard.' });
+      }
     } finally {
       setLoading(false);
     }
@@ -488,17 +500,14 @@ function MessagingTab({ messages, msgInput, setMsgInput }) {
 }
 
 /* ═══════════════════════════════════════
-   STYLES - AVEC BACKGROUND IMAGE
+   STYLES
    ═══════════════════════════════════════ */
 const s = {
-  /* PAGE AVEC FOND D'ÉCRAN */
   page: {
     minHeight: '100vh',
     fontFamily: "'Inter', 'Segoe UI', sans-serif",
     position: 'relative',
   },
-
-  /* COUCHE BACKGROUND */
   bgLayer: {
     position: 'fixed',
     inset: 0,
@@ -512,7 +521,7 @@ const s = {
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
     filter: 'brightness(0.92) saturate(0.85)',
-    transform: 'scale(1.05)', // léger zoom pour éviter les bords blancs
+    transform: 'scale(1.05)',
   },
   bgOverlay: {
     position: 'absolute',
@@ -520,8 +529,6 @@ const s = {
     background: `linear-gradient(135deg, rgba(250,247,242,0.88) 0%, rgba(242,237,228,0.85) 50%, rgba(250,247,242,0.9) 100%)`,
     backdropFilter: 'blur(2px)',
   },
-
-  /* NAVBAR - par-dessus le fond */
   navbar: {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     padding: '0 40px', height: '70px', background: 'rgba(255,255,255,0.85)',
@@ -530,7 +537,7 @@ const s = {
     position: 'sticky', top: 0, zIndex: 100,
     backdropFilter: 'blur(12px)',
   },
-  navLogo: { height: '100px', marginTop:'20px', objectFit: 'contain', cursor: 'pointer' },
+  navLogo: { height: '100px', marginTop: '20px', objectFit: 'contain', cursor: 'pointer' },
   navRight: { display: 'flex', gap: '12px' },
   navBtnBack: {
     padding: '8px 18px', background: 'transparent', border: `1px solid ${C.border}`,
@@ -540,16 +547,12 @@ const s = {
     padding: '8px 18px', background: C.mauve, color: C.white,
     border: 'none', borderRadius: '20px', fontSize: '13px', cursor: 'pointer',
   },
-
-  /* LAYOUT */
   layout: {
     display: 'flex',
     minHeight: 'calc(100vh - 70px)',
     position: 'relative',
     zIndex: 1,
   },
-
-  /* SIDEBAR - effet glassmorphism */
   sidebar: {
     width: '260px', minWidth: '260px',
     background: 'rgba(255,255,255,0.72)',
@@ -587,19 +590,13 @@ const s = {
     boxShadow: '0 2px 8px rgba(158,123,123,0.1)',
   },
   sideNavIcon: { fontSize: '16px' },
-
-  /* MAIN */
   main: { flex: 1, padding: '36px 40px', overflowY: 'auto', position: 'relative', zIndex: 1 },
   section: { maxWidth: '700px' },
   sectionTitle: { fontSize: '22px', fontWeight: '700', color: C.dark, marginBottom: '24px' },
-
-  /* ALERT */
   alert: {
     padding: '12px 16px', borderRadius: '10px', fontSize: '13px',
     marginBottom: '16px', border: '1px solid', fontWeight: '500',
   },
-
-  /* PROFILE - carte avec transparence */
   profileCard: {
     background: 'rgba(255,255,255,0.82)',
     borderRadius: '16px', padding: '28px',
@@ -632,8 +629,6 @@ const s = {
     fontSize: '14px', color: C.dark, background: 'rgba(250,247,242,0.8)', outline: 'none',
     width: '100%', boxSizing: 'border-box',
   },
-
-  /* PASSWORD SECTION */
   passwordSection: {
     marginTop: '8px', padding: '20px',
     background: 'rgba(242,237,228,0.6)',
@@ -649,8 +644,6 @@ const s = {
     border: 'none', borderRadius: '10px', fontSize: '13px', fontWeight: '500',
     cursor: 'pointer',
   },
-
-  /* MODAL */
   modalOverlay: {
     position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -681,20 +674,14 @@ const s = {
     border: 'none', borderRadius: '10px', fontSize: '13px', fontWeight: '500',
     cursor: 'pointer',
   },
-
-  /* SUCCESS SCREEN */
   successScreen: { textAlign: 'center', padding: '20px' },
   successIcon: { fontSize: '48px', marginBottom: '12px' },
   successTitle: { fontSize: '18px', fontWeight: '700', color: C.dark, marginBottom: '8px' },
   successText: { fontSize: '14px', color: C.muted },
-
-  /* PASSWORD STRENGTH */
   strengthBar: { marginTop: '6px' },
   strengthTrack: { display: 'flex', gap: '4px', marginBottom: '4px' },
   strengthSegment: { flex: 1, height: '4px', borderRadius: '2px', transition: 'background 0.3s' },
   strengthLabel: { fontSize: '11px', fontWeight: '500' },
-
-  /* REQUESTS - cartes avec transparence */
   requestsList: { display: 'flex', flexDirection: 'column', gap: '12px' },
   reqCard: {
     background: 'rgba(255,255,255,0.8)',
@@ -715,8 +702,6 @@ const s = {
   emptyState: { textAlign: 'center', padding: '60px 20px' },
   emptyIcon: { fontSize: '40px', marginBottom: '12px' },
   emptyText: { fontSize: '14px', color: C.muted },
-
-  /* CHAT */
   chatNotice: {
     display: 'flex', gap: '12px', alignItems: 'flex-start',
     background: 'rgba(255,248,225,0.8)', border: '1px solid #FFE082',
