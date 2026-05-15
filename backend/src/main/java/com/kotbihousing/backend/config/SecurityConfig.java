@@ -50,16 +50,18 @@ public class SecurityConfig {
             }))
             .sessionManagement(session ->
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-           .authorizeHttpRequests(auth -> auth
-    .requestMatchers("/api/auth/**").permitAll()
-    .requestMatchers(HttpMethod.GET, "/api/rooms").permitAll()           // ← Toutes les chambres (public)
-    .requestMatchers(HttpMethod.GET, "/api/rooms/{id}").permitAll()      // ← Détail chambre (public)
-    .requestMatchers(HttpMethod.GET, "/api/rooms/my-rooms").authenticated() // ← SEULEMENT pour owner connecté
-    .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasRole("OWNER")
-    .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasRole("OWNER")
-    .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasRole("OWNER")
-    .anyRequest().authenticated()
-)
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/{id}").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/rooms/my-rooms").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasRole("OWNER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasRole("OWNER")
+                        // ✅ AJOUTER CETTE LIGNE
+                        .requestMatchers("/api/requests/**").authenticated()
+                        .anyRequest().authenticated()
+                )
             .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

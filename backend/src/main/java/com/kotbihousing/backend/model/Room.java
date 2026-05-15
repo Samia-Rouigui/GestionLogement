@@ -1,14 +1,9 @@
 package com.kotbihousing.backend.model;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 
 @Entity
 @Table(name = "rooms")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
 public class Room {
 
     @Id
@@ -21,30 +16,62 @@ public class Room {
     private String description;
 
     private Double price;
-
     private String location;
 
-    @Column(columnDefinition = "TEXT")   // ← était sans annotation (VARCHAR 255 par défaut)
+    @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
     private Boolean available = true;
-
     private String type;
-
     private Integer capacity;
-
     private Double surface;
 
     @Column(columnDefinition = "TEXT")
     private String amenities;
-    
-    // ← NOUVEAU : ID du propriétaire qui a créé la chambre
+
     @Column(nullable = false)
     private Long ownerId;
 
-    // ← NOUVEAU : Nom du propriétaire (pour affichage frontend)
     private String ownerName;
+
+    public Room() {}
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+
+    public Double getPrice() { return price; }
+    public void setPrice(Double price) { this.price = price; }
+
+    public String getLocation() { return location; }
+    public void setLocation(String location) { this.location = location; }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+    public Boolean getAvailable() { return available; }
+    public void setAvailable(Boolean available) { this.available = available; }
+
+    public String getType() { return type; }
+    public void setType(String type) { this.type = type; }
+
+    public Integer getCapacity() { return capacity; }
+    public void setCapacity(Integer capacity) { this.capacity = capacity; }
+
+    public Double getSurface() { return surface; }
+    public void setSurface(Double surface) { this.surface = surface; }
+
+    public String getAmenities() { return amenities; }
+    public void setAmenities(String amenities) { this.amenities = amenities; }
+
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
+
+    public String getOwnerName() { return ownerName; }
+    public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
 }
-
-
-
