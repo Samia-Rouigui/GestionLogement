@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { deleteRoom } from '../services/roomService';
+import { deleteRoom, getMyRooms } from '../services/roomService';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme';
 
@@ -154,7 +153,7 @@ const cssStyles = `
   }
 
   .rl-card-img {
-    height: 160px;
+    height: 200px;
     background: ${COLORS.cream};
     display: flex;
     align-items: center;
@@ -167,6 +166,11 @@ const cssStyles = `
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .rl-card:hover .rl-card-img img {
+    transform: scale(1.04);
   }
 
   .rl-card-img-placeholder {
@@ -411,8 +415,7 @@ function RoomList() {
   const [search, setSearch] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const navigate = useNavigate();
-  const { user } = useAuth(); // ← utilisateur connecté
-  const token = localStorage.getItem('token'); // ← récupération du token
+  const { user } = useAuth();
 
   useEffect(() => {
     fetchRooms();
@@ -421,12 +424,11 @@ function RoomList() {
   const fetchRooms = async () => {
     setLoading(true);
     try {
-      const response = await axios.get('http://localhost:8080/api/rooms/my-rooms', {
-        headers: { Authorization: `Bearer ${token}` }
-      });
+      const response = await getMyRooms();
       setRooms(response.data);
+      console.log('Chambres chargées:', response.data.length);
     } catch (err) {
-      console.error('Erreur lors du chargement des chambres:', err);
+      console.error('Erreur chargement chambres:', err.response?.status, err.response?.data);
       setRooms([]);
     } finally {
       setLoading(false);
@@ -543,17 +545,23 @@ function RoomList() {
                 >
                   <div className="rl-card-img">
                     {room.imageUrl ? (
-                      <img src={room.imageUrl} alt={room.title} />
-                    ) : (
-                      <div className="rl-card-img-placeholder">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
-                          <rect x="3" y="3" width="18" height="18" rx="2" />
-                          <circle cx="8.5" cy="8.5" r="1.5" />
-                          <polyline points="21 15 16 10 5 21" />
-                        </svg>
-                        <span>Aucune photo</span>
-                      </div>
-                    )}
+                      <img
+                        src={room.imageUrl.startsWith('data:') ? room.imageUrl : room.imageUrl.split(',')[0].trim()}
+                        alt={room.title}
+                        onError={(e) => {
+                          e.target.style.display = 'none';
+                          e.target.nextSibling.style.display = 'flex';
+                        }}
+                      />
+                    ) : null}
+                    <div className="rl-card-img-placeholder" style={{ display: room.imageUrl ? 'none' : 'flex' }}>
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                      </svg>
+                      <span>Aucune photo</span>
+                    </div>
                     <span className={`rl-status-badge ${room.available ? 'available' : 'unavailable'}`}>
                       {room.available ? 'Disponible' : 'Indisponible'}
                     </span>
@@ -561,6 +569,9 @@ function RoomList() {
 
                   <div className="rl-card-body">
                     <h3 className="rl-card-title">{room.title}</h3>
+                    {room.location && (
+                      <p style={{ fontSize: '12px', color: COLORS.taupe, margin: '0 0 6px' }}>📍 {room.location}</p>
+                    )}
                     {room.description && (
                       <p className="rl-card-desc">{room.description}</p>
                     )}
@@ -569,10 +580,16 @@ function RoomList() {
                         <span className="rl-meta-label">Prix / mois</span>
                         <span className="rl-meta-value price">{room.price} MAD</span>
                       </div>
-                      {room.location && (
+                      {room.surface && (
                         <div className="rl-meta-item">
-                          <span className="rl-meta-label">Lieu</span>
-                          <span className="rl-meta-value">{room.location}</span>
+                          <span className="rl-meta-label">Surface</span>
+                          <span className="rl-meta-value">{room.surface} m²</span>
+                        </div>
+                      )}
+                      {room.type && (
+                        <div className="rl-meta-item">
+                          <span className="rl-meta-label">Type</span>
+                          <span className="rl-meta-value">{room.type}</span>
                         </div>
                       )}
                     </div>

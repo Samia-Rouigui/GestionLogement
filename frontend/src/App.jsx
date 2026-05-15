@@ -59,12 +59,11 @@ export default function App() {
               <RoomForm />
             </ProtectedRoute>
           } />
-           Dans les routes, ajoute :
-<Route path="/owner-profile" element={
-  <ProtectedRoute requiredRole="OWNER">
-    <OwnerProfile />
-  </ProtectedRoute>
-} />
+          <Route path="/owner-profile" element={
+            <ProtectedRoute requiredRole="OWNER">
+              <OwnerProfile />
+            </ProtectedRoute>
+          } />
 
           {/* ── FALLBACK ── */}
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,5 +1,6 @@
 package com.kotbihousing.backend.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.kotbihousing.backend.model.RentalRequest.RequestStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,10 +14,15 @@ public class RentalRequestResponse {
     private String studentName;
     private String studentEmail;
     private String studentPhone;
+
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate moveInDate;
+
     private String duration;
     private String message;
     private RequestStatus status;
+
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime createdAt;
 
     public RentalRequestResponse() {}

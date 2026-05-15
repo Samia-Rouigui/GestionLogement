@@ -89,10 +89,19 @@ public class RoomController {
         Room existing = roomService.getRoomById(id)
                 .orElseThrow(() -> new RuntimeException("Room not found: " + id));
 
+        System.out.println("==> PUT /rooms/" + id
+            + " | existing.ownerId=" + existing.getOwnerId()
+            + " | currentUser.id=" + currentUser.getId()
+            + " | currentUser.email=" + currentUser.getEmail());
+
         if (!existing.getOwnerId().equals(currentUser.getId())
                 && currentUser.getRole() != User.Role.ADMIN) {
             return ResponseEntity.status(403).body("Vous n'êtes pas le propriétaire de cette chambre");
         }
+
+        // Préserver ownerId et ownerName de la chambre existante
+        room.setOwnerId(existing.getOwnerId());
+        room.setOwnerName(existing.getOwnerName());
 
         return ResponseEntity.ok(roomService.updateRoom(id, room));
     }
