@@ -55,10 +55,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/rooms").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rooms/{id}").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/rooms/my-rooms").authenticated()
-                        .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasRole("OWNER")
-                        .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasRole("OWNER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasRole("OWNER")
-                        // ✅ AJOUTER CETTE LIGNE
+                        .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasAuthority("ROLE_OWNER")
+                        .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasAuthority("ROLE_OWNER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers("/api/requests/**").authenticated()
                         .anyRequest().authenticated()
                 )
@@ -94,13 +93,16 @@ public class SecurityConfig {
 
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     String role = jwtUtil.extractRole(token);
-                    System.out.println("=== ROLE: " + role);
+                    System.out.println("=== JWT Filter: email=" + email + " | role=" + role + " | path=" + request.getRequestURI() + " | method=" + request.getMethod());
                     if (role != null) {
                         var authToken = new UsernamePasswordAuthenticationToken(
                             email, null,
                             AuthorityUtils.createAuthorityList("ROLE_" + role)
                         );
                         SecurityContextHolder.getContext().setAuthentication(authToken);
+                        System.out.println("=== Auth set: authorities=" + authToken.getAuthorities());
+                    } else {
+                        System.out.println("=== ROLE IS NULL — token invalide ou mal formé");
                     }
                 }
 

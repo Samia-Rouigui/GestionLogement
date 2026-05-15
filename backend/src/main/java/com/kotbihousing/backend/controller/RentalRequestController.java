@@ -8,7 +8,7 @@ import com.kotbihousing.backend.repository.UserRepository;
 import com.kotbihousing.backend.service.RentalRequestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,31 +22,33 @@ public class RentalRequestController {
     private final RentalRequestService requestService;
     private final UserRepository userRepository;
 
-    // ✅ String email au lieu de UserDetails
-    private User getCurrentUser(String email) {
+    private User getCurrentUser(Authentication authentication) {
+        if (authentication == null) return null;
+        String email = authentication.getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
+                .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé: " + email));
     }
 
     @PostMapping
-    public ResponseEntity<RentalRequestResponse> createRequest(
+    public ResponseEntity<?> createRequest(
             @RequestBody RentalRequestDTO dto,
-            @AuthenticationPrincipal String email) {  // ✅ String
-        User currentUser = getCurrentUser(email);
+            Authentication authentication) {
+        User currentUser = getCurrentUser(authentication);
+        if (currentUser == null) return ResponseEntity.status(401).body("Non authentifié");
         return ResponseEntity.ok(requestService.createRequest(dto, currentUser.getId()));
     }
 
     @GetMapping("/owner")
-    public ResponseEntity<List<RentalRequestResponse>> getOwnerRequests(
-            @AuthenticationPrincipal String email) {  // ✅ String
-        User currentUser = getCurrentUser(email);
+    public ResponseEntity<?> getOwnerRequests(Authentication authentication) {
+        User currentUser = getCurrentUser(authentication);
+        if (currentUser == null) return ResponseEntity.status(401).body("Non authentifié");
         return ResponseEntity.ok(requestService.getRequestsForOwner(currentUser.getId()));
     }
 
     @GetMapping("/student")
-    public ResponseEntity<List<RentalRequestResponse>> getStudentRequests(
-            @AuthenticationPrincipal String email) {  // ✅ String
-        User currentUser = getCurrentUser(email);
+    public ResponseEntity<?> getStudentRequests(Authentication authentication) {
+        User currentUser = getCurrentUser(authentication);
+        if (currentUser == null) return ResponseEntity.status(401).body("Non authentifié");
         return ResponseEntity.ok(requestService.getRequestsByStudent(currentUser.getId()));
     }
 

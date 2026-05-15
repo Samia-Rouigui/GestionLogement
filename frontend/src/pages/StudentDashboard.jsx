@@ -57,6 +57,12 @@ export default function StudentDashboard() {
 
   return (
     <div style={s.page}>
+      <style>{`
+        @keyframes shimmer {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+        }
+      `}</style>
       {/* ── NAVBAR ── */}
       <nav style={s.navbar}>
         <img src={logoImg} alt="GlamRoom" style={s.navLogo} />
@@ -254,7 +260,7 @@ function RoomCard({ room, onRequest, onDetail, isLoggedIn }) {
       <div style={s.cardImgWrap}>
         {room.imageUrl ? (
           <img
-            src={room.imageUrl.split(',')[0]}
+            src={room.imageUrl.startsWith('data:') ? room.imageUrl : room.imageUrl.split(',')[0]}
             alt={room.title}
             style={s.cardImg}
           />
@@ -315,7 +321,7 @@ function RoomModal({ room, onClose, onRequest, isLoggedIn }) {
         <button style={s.modalClose} onClick={onClose}>✕</button>
 
         {room.imageUrl ? (
-          <img src={room.imageUrl.split(',')[0]} alt={room.title} style={s.modalImg} />
+          <img src={room.imageUrl.startsWith('data:') ? room.imageUrl : room.imageUrl.split(',')[0]} alt={room.title} style={s.modalImg} />
         ) : (
           <div style={s.modalImgPlaceholder}>🏠</div>
         )}

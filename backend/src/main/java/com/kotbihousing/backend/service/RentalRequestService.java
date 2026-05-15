@@ -9,6 +9,8 @@ import com.kotbihousing.backend.model.User;
 import com.kotbihousing.backend.repository.RentalRequestRepository;
 import com.kotbihousing.backend.repository.RoomRepository;
 import com.kotbihousing.backend.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,6 +18,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class RentalRequestService {
+
+    private static final Logger log = LoggerFactory.getLogger(RentalRequestService.class);
 
     private final RentalRequestRepository requestRepository;
     private final RoomRepository roomRepository;
@@ -35,6 +39,9 @@ public class RentalRequestService {
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(() -> new RuntimeException("Chambre non trouvée"));
 
+        log.info("==> Création demande: studentId={}, roomId={}, room.ownerId={}",
+                studentId, room.getId(), room.getOwnerId());
+
         RentalRequest req = new RentalRequest();
         req.setStudent(student);
         req.setRoom(room);
@@ -50,8 +57,9 @@ public class RentalRequestService {
     }
 
     public List<RentalRequestResponse> getRequestsForOwner(Long ownerId) {
-        return requestRepository.findByRoom_OwnerId(ownerId)
-                .stream().map(this::toResponse).collect(Collectors.toList());
+        List<RentalRequest> results = requestRepository.findByRoom_OwnerId(ownerId);
+        log.info("==> getRequestsForOwner(ownerId={}) => {} résultats", ownerId, results.size());
+        return results.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
     public RentalRequestResponse updateStatus(Long id, RequestStatus status) {

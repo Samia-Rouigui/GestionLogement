@@ -18,7 +18,7 @@ public class Room {
     private Double price;
     private String location;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String imageUrl;
 
     private Boolean available = true;

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getRoomById } from '../services/roomService';
+import { createRequest } from '../services/requestService';
 import logoImg from '../assets/logo.png';
 
 const C = {
@@ -17,6 +18,8 @@ export default function RequestForm() {
 
   const [room, setRoom] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [form, setForm] = useState({
     fullName: user?.fullName || '',
     email: user?.email || '',
@@ -36,10 +39,26 @@ export default function RequestForm() {
 
   if (!user) { navigate('/login'); return null; }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Frontend only — pas encore connecté au backend
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await createRequest({
+        roomId: Number(id),
+        studentName: form.fullName,
+        studentEmail: form.email,
+        studentPhone: form.phone,
+        moveInDate: form.moveInDate,
+        duration: form.duration,
+        message: form.message,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError('❌ Erreur lors de l\'envoi de la demande. Veuillez réessayer.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -157,12 +176,14 @@ export default function RequestForm() {
                 />
               </div>
 
-              <div style={s.noticeBox}>
-                🚧 <strong>Note :</strong> La soumission de demande au backend est en cours de développement par votre camarade. Ce formulaire est fonctionnel côté frontend.
-              </div>
+              {submitError && (
+                <div style={{ ...s.noticeBox, background: '#FFEBEE', border: '1px solid #EF9A9A', color: '#C62828' }}>
+                  {submitError}
+                </div>
+              )}
 
-              <button style={s.btnSubmit} type="submit">
-                Envoyer la demande
+              <button style={{ ...s.btnSubmit, opacity: submitting ? 0.7 : 1 }} type="submit" disabled={submitting}>
+                {submitting ? 'Envoi en cours...' : 'Envoyer la demande'}
               </button>
             </form>
           </div>
