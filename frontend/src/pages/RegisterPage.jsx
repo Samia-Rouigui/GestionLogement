@@ -19,7 +19,7 @@ export default function RegisterPage() {
     try {
       const data = await register(form);
       loginUser(data);
-      navigate('/rooms'); // ✅ Redirige vers RoomList après inscription
+      navigate('/rooms');
     } catch (err) {
       setError(err.response?.data?.message || "Erreur lors de l'inscription");
     } finally {
@@ -109,7 +109,11 @@ export default function RegisterPage() {
               ))}
             </div>
 
-            <button style={{ ...s.btn, opacity: loading ? 0.7 : 1 }} type="submit" disabled={loading}>
+            <button
+              style={{ ...s.btn, opacity: loading ? 0.7 : 1 }}
+              type="submit"
+              disabled={loading}
+            >
               {loading ? 'Inscription...' : "S'inscrire"}
             </button>
           </form>
@@ -148,8 +152,8 @@ const s = {
     flex: '0 0 300px',
     position: 'relative',
     display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: 'center',      /* ✅ centré verticalement */
+    justifyContent: 'center',  /* ✅ centré horizontalement */
   },
   heroBg: {
     position: 'absolute',
@@ -161,52 +165,57 @@ const s = {
   leftOverlay: {
     position: 'absolute',
     inset: 0,
-    background: 'linear-gradient(150deg, rgba(92,74,74,0.45) 0%, rgba(158,123,123,0.35) 100%)',
+    background: 'linear-gradient(150deg, rgba(92,74,74,0.42) 0%, rgba(158,123,123,0.35) 100%)',
   },
   leftContent: {
     position: 'relative',
     zIndex: 1,
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',
-    padding: '40px 28px',
-    textAlign: 'center',
+    alignItems: 'center',      /* ✅ centré */
+    textAlign: 'center',       /* ✅ texte centré */
+    padding: '32px 24px',
   },
   logo: {
-    width: '200px',
-    maxWidth: '75%',
+    width: '160px',
+    maxWidth: '80%',
     height: 'auto',
     objectFit: 'contain',
-    borderRadius: '12px',
-    marginBottom: '20px',
+    marginBottom: '18px',
   },
   leftDeco: {
     display: 'flex',
     gap: '8px',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: '18px',
+    marginBottom: '14px',
   },
-  decoLine: { width: '32px', height: '1px', background: 'rgba(255,255,255,0.7)' },
+  decoLine: { width: '28px', height: '1px', background: 'rgba(255,255,255,0.65)' },
   decoDot: { width: '6px', height: '6px', borderRadius: '50%', background: 'rgba(255,255,255,0.8)' },
   tagline: {
-    fontSize: '14px',
+    fontSize: '13px',
     color: '#ffffff',
     lineHeight: 1.8,
     whiteSpace: 'pre-line',
     fontWeight: '500',
     textShadow: '0 1px 6px rgba(0,0,0,0.35)',
+    margin: 0,
+    textAlign: 'center',
   },
   right: {
     flex: 1,
     background: 'white',
-    padding: '40px 36px',
+    padding: '40px 44px',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'center',
   },
   formHeader: { marginBottom: '24px' },
-  formTitle: { fontSize: '22px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 6px' },
+  formTitle: {
+    fontSize: '22px',
+    fontWeight: '600',
+    color: '#5C4A4A',
+    margin: '0 0 6px',
+  },
   formSub: { fontSize: '13px', color: '#9E7B7B', margin: 0 },
   label: {
     display: 'block',
@@ -214,13 +223,13 @@ const s = {
     fontWeight: '600',
     color: '#5C4A4A',
     textTransform: 'uppercase',
-    letterSpacing: '0.6px',
-    marginBottom: '6px',
+    letterSpacing: '0.8px',
+    marginBottom: '7px',
   },
-  fieldWrap: { position: 'relative', marginBottom: '14px' },
+  fieldWrap: { position: 'relative', marginBottom: '16px' },
   input: {
     width: '100%',
-    padding: '11px 14px',
+    padding: '12px 14px',
     borderRadius: '10px',
     border: '1px solid #E8C4B8',
     fontSize: '14px',
@@ -233,10 +242,10 @@ const s = {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
     gap: '10px',
-    marginBottom: '18px',
+    marginBottom: '20px',
   },
   roleCard: {
-    padding: '12px',
+    padding: '12px 14px',
     borderRadius: '10px',
     border: '1.5px solid #E8C4B8',
     cursor: 'pointer',
@@ -246,11 +255,11 @@ const s = {
     border: '1.5px solid #9E7B7B',
     background: '#F2EDE4',
   },
-  roleLabel: { fontSize: '13px', fontWeight: '500', color: '#5C4A4A', marginBottom: '3px' },
+  roleLabel: { fontSize: '13px', fontWeight: '600', color: '#5C4A4A', marginBottom: '3px' },
   roleDesc: { fontSize: '11px', color: '#9E7B7B' },
   btn: {
     width: '100%',
-    padding: '13px',
+    padding: '14px',
     background: '#9E7B7B',
     color: 'white',
     border: 'none',
@@ -258,7 +267,6 @@ const s = {
     fontSize: '15px',
     fontWeight: '500',
     cursor: 'pointer',
-    marginTop: '4px',
   },
   error: {
     background: '#F2EDE4',
@@ -269,6 +277,12 @@ const s = {
     marginBottom: '16px',
     border: '0.5px solid #E8C4B8',
   },
-  foot: { textAlign: 'center', fontSize: '13px', color: '#B0A89A', marginTop: '18px', marginBottom: 0 },
+  foot: {
+    textAlign: 'center',
+    fontSize: '13px',
+    color: '#B0A89A',
+    marginTop: '18px',
+    marginBottom: 0,
+  },
   footLink: { color: '#9E7B7B', textDecoration: 'none', fontWeight: '500' },
 };
