@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import ChatBox from '../components/ChatBox';
+import NotifBell from '../components/NotifBell';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getStudentRequests } from '../services/requestService';
@@ -14,11 +16,7 @@ const C = {
 
 const TABS = ['Profil', 'Mes demandes', 'Historique', 'Messagerie'];
 
-const MOCK_MESSAGES = [
-  { id: 1, from: 'Owner', text: 'Bonjour ! Votre demande a été reçue.', time: '10:32', isOwner: true },
-  { id: 2, from: 'Moi', text: 'Merci ! Quand est-ce que je peux visiter ?', time: '10:45', isOwner: false },
-  { id: 3, from: 'Owner', text: 'Disponible samedi matin à 10h ?', time: '11:00', isOwner: true },
-];
+
 
 const STATUS_CONFIG = {
   PENDING:  { label: 'En attente',  bg: '#FFF8E1', color: '#F59E0B' },
@@ -30,7 +28,6 @@ export default function StudentProfile() {
   const { user, logoutUser } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('Profil');
-  const [msgInput, setMsgInput] = useState('');
   const [requests, setRequests] = useState([]);
   const [loadingReqs, setLoadingReqs] = useState(true);
 
@@ -56,6 +53,7 @@ export default function StudentProfile() {
       <nav style={s.navbar}>
         <img src={logoImg} alt="GlamRoom" style={s.navLogo} onClick={() => navigate('/')} />
         <div style={s.navRight}>
+          <NotifBell userId={user?.id} />
           <button style={s.navBtnBack} onClick={() => navigate('/')}>← Retour au dashboard</button>
           <button style={s.navBtnLogout} onClick={() => { logoutUser(); navigate('/'); }}>
             Déconnexion
@@ -94,12 +92,8 @@ export default function StudentProfile() {
           {activeTab === 'Profil'       && <ProfileTab user={user} />}
           {activeTab === 'Mes demandes' && <RequestsTab requests={requests} loading={loadingReqs} />}
           {activeTab === 'Historique'   && <HistoryTab  requests={requests} loading={loadingReqs} />}
-          {activeTab === 'Messagerie'   && (
-            <MessagingTab
-              messages={MOCK_MESSAGES}
-              msgInput={msgInput}
-              setMsgInput={setMsgInput}
-            />
+          {activeTab === 'Messagerie' && (
+            <MessagingTab user={user} requests={requests} />
           )}
         </main>
       </div>
@@ -396,47 +390,107 @@ function RequestCard({ req }) {
 }
 
 /* ── TAB: MESSAGERIE ── */
-function MessagingTab({ messages, msgInput, setMsgInput }) {
+/* ── TAB: MESSAGERIE ── */
+function MessagingTab({ user, requests }) {
+  const [selectedRequest, setSelectedRequest] = useState(null);
+
+  const accepted = requests.filter(r => r.status === 'ACCEPTED');
+
   return (
     <div style={s.section}>
       <h2 style={s.sectionTitle}>Messagerie</h2>
-      <div style={s.chatNotice}>
-        <span style={s.chatNoticeIcon}>🚧</span>
-        <div>
-          <p style={s.chatNoticeTitle}>Fonctionnalité en développement</p>
-          <p style={s.chatNoticeSub}>La messagerie en temps réel sera disponible prochainement.</p>
-        </div>
-      </div>
 
-      <div style={s.chatBox}>
-        <div style={s.chatHeader}>
-          <div style={s.chatAvatar}>O</div>
-          <div>
-            <p style={s.chatOwnerName}>Propriétaire</p>
-            <p style={s.chatRoomName}>Studio Atlas — Hivernage</p>
-          </div>
+      {accepted.length === 0 ? (
+        <div style={s.emptyState}>
+          <p style={s.emptyIcon}>💬</p>
+          <p style={s.emptyText}>
+            Aucune demande acceptée pour l'instant.
+            La messagerie sera disponible après acceptation d'une demande.
+          </p>
         </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
 
-        <div style={s.chatMessages}>
-          {messages.map(msg => (
-            <div key={msg.id} style={{ ...s.msgBubbleWrap, justifyContent: msg.isOwner ? 'flex-start' : 'flex-end' }}>
-              <div style={{ ...s.msgBubble, ...(msg.isOwner ? s.msgBubbleOwner : s.msgBubbleMe) }}>
-                <p style={s.msgText}>{msg.text}</p>
-                <span style={s.msgTime}>{msg.time}</span>
-              </div>
+          {/* Liste des conversations */}
+          {!selectedRequest && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '8px' }}>
+                Sélectionnez une demande pour ouvrir la conversation :
+              </p>
+              {accepted.map(req => (
+                <div
+                  key={req.id}
+                  onClick={() => setSelectedRequest(req)}
+                  style={{
+                    background: 'rgba(255,255,255,0.8)',
+                    borderRadius: '12px',
+                    padding: '16px 20px',
+                    border: '1px solid #EDE8E0',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    transition: 'all 0.2s'
+                  }}
+                >
+                  <div>
+                    <p style={{ fontSize: '15px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 4px' }}>
+                      🏠 {req.roomTitle}
+                    </p>
+                    <p style={{ fontSize: '12px', color: '#B0A89A', margin: 0 }}>
+                      Cliquez pour ouvrir la conversation
+                    </p>
+                  </div>
+                  <span style={{
+                    background: '#E8F5E9',
+                    color: '#388E3C',
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    fontSize: '12px',
+                    fontWeight: '600'
+                  }}>
+                    Acceptée ✓
+                  </span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          )}
 
-        <div style={s.chatInputRow}>
-          <input style={s.chatInput} placeholder="Écrire un message... (désactivé)" value={msgInput} onChange={e => setMsgInput(e.target.value)} disabled />
-          <button style={s.chatSendBtn} disabled>Envoyer</button>
+          {/* Chat ouvert */}
+          {selectedRequest && (
+            <div>
+              <button
+                onClick={() => setSelectedRequest(null)}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid #EDE8E0',
+                  borderRadius: '8px',
+                  padding: '6px 14px',
+                  fontSize: '13px',
+                  color: '#9E7B7B',
+                  cursor: 'pointer',
+                  marginBottom: '16px'
+                }}
+              >
+                ← Retour aux conversations
+              </button>
+
+              <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '12px' }}>
+                🏠 Conversation pour : <strong>{selectedRequest.roomTitle}</strong>
+              </p>
+
+              <ChatBox
+                bookingId={selectedRequest.id}
+                currentUserId={user?.id}
+                otherUserId={selectedRequest.ownerId}
+              />
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
-
 /* ── STYLES ── */
 const s = {
   page:         { minHeight: '100vh', fontFamily: "'Inter', 'Segoe UI', sans-serif", position: 'relative' },

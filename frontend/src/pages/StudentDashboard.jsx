@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllRooms } from '../services/roomService';
+import NotifBell from '../components/NotifBell';
 import logoImg from '../assets/m.png';
 import heroBg from '../assets/q.png';  // ← TON IMAGE DE FOND
 
@@ -69,6 +70,7 @@ export default function StudentDashboard() {
         <div style={s.navRight}>
           {user ? (
             <>
+              <NotifBell userId={user.id} />
               <span style={s.navGreet}>
                 Bonjour, {user.fullName || user.email} ✨
               </span>

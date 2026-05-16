@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getOwnerRequests, updateRequestStatus } from '../services/requestService';
+import NotifBell from '../components/NotifBell';
+import ChatBox from '../components/ChatBox';
 import logoImg from '../assets/m.png';
 
 const C = {
@@ -244,6 +246,82 @@ function PasswordModal({ onClose }) {
     </div>
   );
 }
+/* ── OWNER MESSAGING ── */
+function OwnerMessaging({ requests, ownerId }) {
+  const [selectedRequest, setSelectedRequest] = useState(null);
+
+  return (
+    <div style={{ padding: '1rem' }}>
+      {!selectedRequest ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '8px' }}>
+            Sélectionnez une conversation :
+          </p>
+          {requests.map(req => (
+            <div
+              key={req.id}
+              onClick={() => setSelectedRequest(req)}
+              style={{
+                background: '#FAF7F2',
+                borderRadius: '12px',
+                padding: '16px 20px',
+                border: '1px solid #EDE8E0',
+                cursor: 'pointer',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                transition: 'all 0.2s'
+              }}
+            >
+              <div>
+                <p style={{ fontSize: '15px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 4px' }}>
+                  🏠 {req.roomTitle}
+                </p>
+                <p style={{ fontSize: '12px', color: '#B0A89A', margin: 0 }}>
+                  👤 {req.studentName} — cliquez pour ouvrir
+                </p>
+              </div>
+              <span style={{
+                background: '#E8F5E9', color: '#388E3C',
+                padding: '4px 12px', borderRadius: '20px',
+                fontSize: '12px', fontWeight: '600'
+              }}>
+                Acceptée ✓
+              </span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div>
+          <button
+            onClick={() => setSelectedRequest(null)}
+            style={{
+              background: 'transparent',
+              border: '1px solid #EDE8E0',
+              borderRadius: '8px',
+              padding: '6px 14px',
+              fontSize: '13px',
+              color: '#9E7B7B',
+              cursor: 'pointer',
+              marginBottom: '16px'
+            }}
+          >
+            ← Retour aux conversations
+          </button>
+          <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '12px' }}>
+            🏠 <strong>{selectedRequest.roomTitle}</strong> —
+            👤 <strong>{selectedRequest.studentName}</strong>
+          </p>
+          <ChatBox
+            bookingId={selectedRequest.id}
+            currentUserId={ownerId}
+            otherUserId={selectedRequest.studentId}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
 
 /* ── OWNER PROFILE ── */
 export default function OwnerProfile() {
@@ -349,6 +427,7 @@ export default function OwnerProfile() {
         <header className="op-header">
           <img src={logoImg} alt="GlamRoom" className="op-header-logo" onClick={() => navigate('/rooms')} />
           <div className="op-header-actions">
+            <NotifBell userId={user?.id} />
             <button className="op-btn-back" onClick={() => navigate('/rooms')}>← Mes chambres</button>
             <button className="op-btn-add" onClick={() => navigate('/add-room')}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -382,6 +461,10 @@ export default function OwnerProfile() {
                     {pendingCount}
                   </span>
                 )}
+              </button>
+              <button className={`op-nav-tab ${activeTab === 'messagerie' ? 'active' : ''}`} onClick={() => setActiveTab('messagerie')}>
+                <span className="op-nav-tab-icon">💬</span>
+                Messagerie
               </button>
             </div>
 
@@ -504,6 +587,41 @@ export default function OwnerProfile() {
                 </div>
               </>
             )}
+        {/* ── MESSAGERIE ── */}
+                    {activeTab === 'messagerie' && (
+                      <>
+                        <div>
+                          <h1 className="op-page-title">Messagerie</h1>
+                          <p className="op-page-sub">Répondez aux messages de vos étudiants.</p>
+                        </div>
+
+                        {alert.text && <div className={`op-alert ${alert.type}`}>{alert.text}</div>}
+
+                        <div className="op-requests-card">
+                          <div className="op-card-header">
+                            <div className="op-card-dot" />
+                            <span className="op-card-title">
+                              Conversations — demandes acceptées
+                            </span>
+                          </div>
+
+                          {requests.filter(r => r.status === 'ACCEPTED').length === 0 ? (
+                            <div className="op-empty-requests">
+                              <div className="op-empty-requests-icon">💬</div>
+                              <div className="op-empty-requests-title">Aucune conversation</div>
+                              <div className="op-empty-requests-sub">
+                                Les conversations apparaîtront ici après acceptation d'une demande.
+                              </div>
+                            </div>
+                          ) : (
+                            <OwnerMessaging
+                              requests={requests.filter(r => r.status === 'ACCEPTED')}
+                              ownerId={user?.id}
+                            />
+                          )}
+                        </div>
+                      </>
+                    )}
           </main>
         </div>
 

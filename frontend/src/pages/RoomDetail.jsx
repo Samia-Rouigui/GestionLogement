@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import ChatBox from '../components/ChatBox';
 import { getRoomById, deleteRoom } from '../services/roomService';
+import { getStudentRequests } from '../services/requestService';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const styles = `
@@ -519,6 +521,9 @@ function RoomDetail() {
   const [toast,       setToast]       = useState(null);
   const [checkIn,     setCheckIn]     = useState('');
   const [checkOut,    setCheckOut]    = useState('');
+  const [acceptedRequest, setAcceptedRequest] = useState(null);
+  const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const currentUserId = currentUser?.id || null;
 
   useEffect(() => {
     const fetchRoom = async () => {
@@ -534,6 +539,21 @@ function RoomDetail() {
     };
     fetchRoom();
   }, [id]);
+
+  useEffect(() => {
+    if (!currentUserId || !room || currentUserId === room.ownerId) {
+      setAcceptedRequest(null);
+      return;
+    }
+    getStudentRequests()
+      .then((res) => {
+        const found = res.data.find(
+          (r) => r.roomId === Number(id) && r.status === 'ACCEPTED'
+        );
+        setAcceptedRequest(found || null);
+      })
+      .catch(() => setAcceptedRequest(null));
+  }, [id, room, currentUserId]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -848,7 +868,56 @@ function RoomDetail() {
             </div>
           </div>
         </div>
-
+        {/* ── Messagerie ── */}
+{currentUserId && room?.ownerId && currentUserId !== room.ownerId && (
+          <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 2.5rem 2.5rem' }}>
+            <div style={{
+              background: '#fff',
+              border: '1px solid #E8E3DC',
+              borderRadius: 3,
+              overflow: 'hidden'
+            }}>
+              <div style={{
+                padding: '0.9rem 1.5rem',
+                borderBottom: '1px solid #F0EBE3',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10
+              }}>
+                <span style={{ fontSize: 14 }}>💬</span>
+                <span style={{
+                  fontSize: 12,
+                  fontWeight: 500,
+                  textTransform: 'uppercase',
+                  letterSpacing: '.07em',
+                  color: '#8A8580'
+                }}>
+                  Contacter le propriétaire
+                </span>
+              </div>
+              <div style={{ padding: '1.5rem' }}>
+                {acceptedRequest ? (
+                  <ChatBox
+                    bookingId={acceptedRequest.id}
+                    currentUserId={currentUserId}
+                    otherUserId={room.ownerId}
+                  />
+                ) : (
+                  <p style={{
+                    margin: 0,
+                    fontSize: 14,
+                    color: '#8A8580',
+                    lineHeight: 1.6,
+                    textAlign: 'center',
+                    padding: '1rem 0',
+                  }}>
+                    Faites une demande de location et attendez son acceptation pour ouvrir la messagerie avec le propriétaire.
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         {/* ── Delete modal ── */}
         {showDelete && (
           <div className="rd-modal-overlay" onClick={() => setShowDelete(false)}>
