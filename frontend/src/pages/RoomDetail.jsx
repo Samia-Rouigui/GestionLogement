@@ -3,6 +3,11 @@ import ChatBox from '../components/ChatBox';
 import { getRoomById, deleteRoom } from '../services/roomService';
 import { getStudentRequests } from '../services/requestService';
 import { useNavigate, useParams } from 'react-router-dom';
+import { getAmenity, AmenityIcon } from '../constants/amenities';
+import {
+  KeyRoundIcon, TagIcon, MapPinIcon, UsersIcon, RulerIcon, CalendarIcon,
+  CheckCircleIcon, MessageSquareIcon, AppIcon, IconText,
+} from '../icons';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
@@ -481,17 +486,6 @@ const styles = `
   }
 `;
 
-const AMENITY_MAP = {
-  wifi:      { label: 'Wi-Fi',          icon: '📶' },
-  clim:      { label: 'Climatisation',  icon: '❄️' },
-  tv:        { label: 'Télévision',     icon: '📺' },
-  parking:   { label: 'Parking',        icon: '🅿️' },
-  breakfast: { label: 'Petit-déjeuner', icon: '☕' },
-  pool:      { label: 'Piscine',        icon: '🏊' },
-  gym:       { label: 'Salle de sport', icon: '🏋️' },
-  spa:       { label: 'Spa',            icon: '🧖' },
-};
-
 // ── Parse amenities de façon sécurisée ──────────────────────────────────────
 // Gère 3 cas :
 //   1. Déjà un tableau  → retourner tel quel
@@ -755,10 +749,12 @@ function RoomDetail() {
                 <div className="rd-card-body">
                   <div className="rd-amenity-grid">
                     {amenities.map(key => {
-                      const a = AMENITY_MAP[key] || { label: key, icon: '✓' };
+                      const a = getAmenity(key);
                       return (
                         <div className="rd-amenity" key={key}>
-                          <span className="rd-amenity-icon">{a.icon}</span>
+                          <span className="rd-amenity-icon">
+                            <AmenityIcon amenityKey={key} size={18} color="#C8A96E" />
+                          </span>
                           <span>{a.label}</span>
                         </div>
                       );
@@ -780,15 +776,20 @@ function RoomDetail() {
               </div>
               <div>
                 {[
-                  { key: 'Référence',     val: `#${room.id}`,          icon: '🔑' },
-                  { key: 'Type',          val: room.type || '—',        icon: '🏷️' },
-                  { key: 'Lieu',          val: room.location || '—',    icon: '📍' },
-                  { key: 'Capacité',      val: room.capacity ? `${room.capacity} personne(s)` : '—', icon: '👥' },
-                  { key: 'Surface',       val: room.surface  ? `${room.surface} m²`           : '—', icon: '📐' },
-                  { key: 'Disponibilité', val: room.available ? 'Disponible' : 'Indisponible', icon: '📅' },
-                ].map(({ key, val, icon }) => (
+                  { key: 'Référence',     val: `#${room.id}`,          Icon: KeyRoundIcon },
+                  { key: 'Type',          val: room.type || '—',        Icon: TagIcon },
+                  { key: 'Lieu',          val: room.location || '—',    Icon: MapPinIcon },
+                  { key: 'Capacité',      val: room.capacity ? `${room.capacity} personne(s)` : '—', Icon: UsersIcon },
+                  { key: 'Surface',       val: room.surface  ? `${room.surface} m²`           : '—', Icon: RulerIcon },
+                  { key: 'Disponibilité', val: room.available ? 'Disponible' : 'Indisponible', Icon: CalendarIcon },
+                ].map(({ key, val, Icon }) => (
                   <div className="rd-info-row" key={key}>
-                    <span className="rd-info-key"><span>{icon}</span>{key}</span>
+                    <span className="rd-info-key">
+                      <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 6 }}>
+                        <AppIcon icon={Icon} size={14} color="#C8A96E" />
+                      </span>
+                      {key}
+                    </span>
                     <span className="rd-info-val">{val}</span>
                   </div>
                 ))}
@@ -856,12 +857,17 @@ function RoomDetail() {
             {/* Quick info */}
             <div className="rd-info-card">
               {[
-                { label: 'Capacité max', value: room.capacity ? `${room.capacity} pers.` : '—', icon: '👥' },
-                { label: 'Surface',      value: room.surface  ? `${room.surface} m²`    : '—', icon: '📐' },
-                { label: 'Équipements',  value: `${amenities.length} inclus`,                  icon: '✅' },
-              ].map(({ label, value, icon }) => (
+                { label: 'Capacité max', value: room.capacity ? `${room.capacity} pers.` : '—', Icon: UsersIcon },
+                { label: 'Surface',      value: room.surface  ? `${room.surface} m²`    : '—', Icon: RulerIcon },
+                { label: 'Équipements',  value: `${amenities.length} inclus`,                  Icon: CheckCircleIcon },
+              ].map(({ label, value, Icon }) => (
                 <div className="rd-info-row" key={label}>
-                  <span className="rd-info-key"><span>{icon}</span>{label}</span>
+                  <span className="rd-info-key">
+                    <span style={{ display: 'inline-flex', verticalAlign: 'middle', marginRight: 6 }}>
+                      <AppIcon icon={Icon} size={14} color="#C8A96E" />
+                    </span>
+                    {label}
+                  </span>
                   <span className="rd-info-val">{value}</span>
                 </div>
               ))}
@@ -884,7 +890,7 @@ function RoomDetail() {
                 alignItems: 'center',
                 gap: 10
               }}>
-                <span style={{ fontSize: 14 }}>💬</span>
+                <AppIcon icon={MessageSquareIcon} size={16} color="#8A8580" />
                 <span style={{
                   fontSize: 12,
                   fontWeight: 500,

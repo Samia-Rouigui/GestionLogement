@@ -3,6 +3,7 @@ import { deleteRoom, getMyRooms } from '../services/roomService';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme';
+import { UserIcon, MapPinIcon, AppIcon } from '../icons';
 
 const cssStyles = `
   .rl-root {
@@ -473,7 +474,10 @@ function RoomList() {
               onClick={() => navigate('/owner-profile')}
               style={{ borderRadius: '100px 100 100 100px', borderRight: '1px solid rgba(255,255,255,0.3)' }}
             >
-              👤 Mon profil
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <AppIcon icon={UserIcon} size={14} color="currentColor" />
+                Mon profil
+              </span>
             </button>
             <button
               className="rl-btn-add"
@@ -570,7 +574,10 @@ function RoomList() {
                   <div className="rl-card-body">
                     <h3 className="rl-card-title">{room.title}</h3>
                     {room.location && (
-                      <p style={{ fontSize: '12px', color: COLORS.taupe, margin: '0 0 6px' }}>📍 {room.location}</p>
+                      <p style={{ fontSize: '12px', color: COLORS.taupe, margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <AppIcon icon={MapPinIcon} size={12} color={COLORS.taupe} />
+                        {room.location}
+                      </p>
                     )}
                     {room.description && (
                       <p className="rl-card-desc">{room.description}</p>

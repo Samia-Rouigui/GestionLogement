@@ -3,8 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllRooms } from '../services/roomService';
 import NotifBell from '../components/NotifBell';
+import {
+  SearchIcon, MapPinIcon, BanknoteIcon, XIcon, HomeIcon, UserIcon,
+  RulerIcon, TagIcon, LockIcon, StarIcon, SparklesIcon,
+  AppIcon, IconText, ICON_COLOR_MUTED,
+} from '../icons';
 import logoImg from '../assets/m.png';
-import heroBg from '../assets/q.png';  // ← TON IMAGE DE FOND
+import heroBg from '../assets/q.png';
 
 const C = {
   blush: '#E8C4B8', cream: '#F2EDE4', mauve: '#9E7B7B',
@@ -72,7 +77,7 @@ export default function StudentDashboard() {
             <>
               <NotifBell userId={user.id} />
               <span style={s.navGreet}>
-                Bonjour, {user.fullName || user.email} ✨
+                Bonjour, {user.fullName || user.email}
               </span>
               <button style={s.navBtn} onClick={() => navigate('/profile')}>
                 Mon profil
@@ -95,7 +100,11 @@ export default function StudentDashboard() {
         <div style={s.heroOverlay} />
         
         <div style={s.heroContent}>
-          <div style={s.heroBadge}>✦ Logements étudiants</div>
+          <div style={s.heroBadge}>
+            <IconText icon={SparklesIcon} size={12} color="rgba(255,255,255,0.9)" gap={6}>
+              Logements étudiants
+            </IconText>
+          </div>
           <h1 style={s.heroTitle}>Trouvez votre chambre idéale</h1>
           <p style={s.heroSub}>
             Des espaces soigneusement sélectionnés pour votre confort et votre style de vie.
@@ -112,7 +121,9 @@ export default function StudentDashboard() {
             </div>
             <div style={s.statDivider} />
             <div style={s.statItem}>
-              <span style={s.statNumber}>4.8★</span>
+              <span style={{ ...s.statNumber, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                4.8 <AppIcon icon={StarIcon} size={14} color="#fff" />
+              </span>
               <span style={s.statLabel}>Satisfaction</span>
             </div>
           </div>
@@ -127,7 +138,7 @@ export default function StudentDashboard() {
         <div style={s.filtersInner}>
           {/* Search */}
           <div style={s.filterGroup}>
-            <span style={s.filterIcon}>🔍</span>
+            <span style={s.filterIcon}><AppIcon icon={SearchIcon} size="sm" color={ICON_COLOR_MUTED} /></span>
             <input
               style={s.filterInput}
               placeholder="Rechercher..."
@@ -138,7 +149,7 @@ export default function StudentDashboard() {
 
           {/* Location */}
           <div style={s.filterGroup}>
-            <span style={s.filterIcon}>📍</span>
+            <span style={s.filterIcon}><AppIcon icon={MapPinIcon} size="sm" color={ICON_COLOR_MUTED} /></span>
             <select
               style={s.filterSelect}
               value={locationFilter}
@@ -153,7 +164,7 @@ export default function StudentDashboard() {
 
           {/* Price range */}
           <div style={s.filterGroup}>
-            <span style={s.filterIcon}>💰</span>
+            <span style={s.filterIcon}><AppIcon icon={BanknoteIcon} size="sm" color={ICON_COLOR_MUTED} /></span>
             <input
               style={{ ...s.filterInput, width: '80px' }}
               placeholder="Min DH"
@@ -189,7 +200,7 @@ export default function StudentDashboard() {
             <button style={s.resetBtn} onClick={() => {
               setSearch(''); setLocationFilter(''); setPriceMin(''); setPriceMax(''); setAvailFilter('all');
             }}>
-              ✕ Réinitialiser
+              <IconText icon={XIcon} size="xs" gap={5}>Réinitialiser</IconText>
             </button>
           )}
         </div>
@@ -210,7 +221,7 @@ export default function StudentDashboard() {
           ))
         ) : filtered.length === 0 ? (
           <div style={s.empty}>
-            <div style={s.emptyIcon}>🏠</div>
+            <div style={s.emptyIcon}><AppIcon icon={HomeIcon} size={48} color={C.mauve} /></div>
             <p style={s.emptyTitle}>Aucune chambre trouvée</p>
             <p style={s.emptySub}>Essayez d'ajuster vos filtres ou votre recherche.</p>
           </div>
@@ -267,7 +278,7 @@ function RoomCard({ room, onRequest, onDetail, isLoggedIn }) {
             style={s.cardImg}
           />
         ) : (
-          <div style={s.cardImgPlaceholder}>🏠</div>
+          <div style={s.cardImgPlaceholder}><AppIcon icon={HomeIcon} size={40} color={C.mauve} /></div>
         )}
         <span style={{ ...s.badge, ...(room.available ? s.badgeGreen : s.badgeRed) }}>
           {room.available ? 'Disponible' : 'Indisponible'}
@@ -282,10 +293,14 @@ function RoomCard({ room, onRequest, onDetail, isLoggedIn }) {
         </div>
 
         {room.location && (
-          <p style={s.cardLocation}>📍 {room.location}</p>
+          <p style={s.cardLocation}>
+            <IconText icon={MapPinIcon} size="xs" color={C.muted}>{room.location}</IconText>
+          </p>
         )}
-                {room.ownerName && (
-          <p style={s.cardOwner}>👤 {room.ownerName}</p>
+        {room.ownerName && (
+          <p style={s.cardOwner}>
+            <IconText icon={UserIcon} size="xs" color={C.muted}>{room.ownerName}</IconText>
+          </p>
         )}
 
         {room.description && (
@@ -295,9 +310,21 @@ function RoomCard({ room, onRequest, onDetail, isLoggedIn }) {
         )}
 
         <div style={s.cardMeta}>
-          {room.surface && <span style={s.metaTag}>📐 {room.surface} m²</span>}
-          {room.capacity && <span style={s.metaTag}>👤 {room.capacity} pers.</span>}
-          {room.type && <span style={s.metaTag}>🏷 {room.type}</span>}
+          {room.surface && (
+            <span style={s.metaTag}>
+              <IconText icon={RulerIcon} size={12} color={C.mauve} gap={4}>{room.surface} m²</IconText>
+            </span>
+          )}
+          {room.capacity && (
+            <span style={s.metaTag}>
+              <IconText icon={UserIcon} size={12} color={C.mauve} gap={4}>{room.capacity} pers.</IconText>
+            </span>
+          )}
+          {room.type && (
+            <span style={s.metaTag}>
+              <IconText icon={TagIcon} size={12} color={C.mauve} gap={4}>{room.type}</IconText>
+            </span>
+          )}
         </div>
 
         <div style={s.cardActions}>
@@ -307,7 +334,11 @@ function RoomCard({ room, onRequest, onDetail, isLoggedIn }) {
             onClick={onRequest}
             disabled={!room.available}
           >
-            {!room.available ? 'Indisponible' : isLoggedIn ? 'Demander' : '🔒 Demander'}
+            {!room.available ? 'Indisponible' : isLoggedIn ? (
+              'Demander'
+            ) : (
+              <IconText icon={LockIcon} size="xs" color={C.white} gap={5}>Demander</IconText>
+            )}
           </button>
         </div>
       </div>
@@ -320,12 +351,14 @@ function RoomModal({ room, onClose, onRequest, isLoggedIn }) {
   return (
     <div style={s.modalOverlay} onClick={onClose}>
       <div style={s.modal} onClick={e => e.stopPropagation()}>
-        <button style={s.modalClose} onClick={onClose}>✕</button>
+        <button style={s.modalClose} onClick={onClose} aria-label="Fermer">
+          <AppIcon icon={XIcon} size="sm" color={C.dark} />
+        </button>
 
         {room.imageUrl ? (
           <img src={room.imageUrl.startsWith('data:') ? room.imageUrl : room.imageUrl.split(',')[0]} alt={room.title} style={s.modalImg} />
         ) : (
-          <div style={s.modalImgPlaceholder}>🏠</div>
+          <div style={s.modalImgPlaceholder}><AppIcon icon={HomeIcon} size={56} color={C.mauve} /></div>
         )}
 
         <div style={s.modalBody}>
@@ -338,7 +371,11 @@ function RoomModal({ room, onClose, onRequest, isLoggedIn }) {
 
           <p style={s.modalPrice}>{room.price ? `${room.price} DH / mois` : '—'}</p>
 
-          {room.location && <p style={s.modalLocation}>📍 {room.location}</p>}
+          {room.location && (
+            <p style={s.modalLocation}>
+              <IconText icon={MapPinIcon} size="xs" color={C.muted}>{room.location}</IconText>
+            </p>
+          )}
 
           {room.description && <p style={s.modalDesc}>{room.description}</p>}
 
@@ -360,7 +397,11 @@ function RoomModal({ room, onClose, onRequest, isLoggedIn }) {
             onClick={onRequest}
             disabled={!room.available}
           >
-            {!room.available ? 'Chambre indisponible' : isLoggedIn ? 'Faire une demande' : '🔒 Se connecter pour demander'}
+            {!room.available ? 'Chambre indisponible' : isLoggedIn ? (
+              'Faire une demande'
+            ) : (
+              <IconText icon={LockIcon} size="xs" color={C.white} gap={5}>Se connecter pour demander</IconText>
+            )}
           </button>
         </div>
       </div>
@@ -524,7 +565,7 @@ const s = {
     background: C.light, borderRadius: '10px',
     border: `1px solid ${C.border}`, padding: '8px 12px',
   },
-  filterIcon: { fontSize: '14px' },
+  filterIcon: { display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   filterInput: {
     border: 'none', background: 'transparent', fontSize: '13px',
     color: C.dark, outline: 'none', minWidth: '140px',
@@ -572,7 +613,7 @@ const s = {
   cardImg: { width: '100%', height: '100%', objectFit: 'cover' },
   cardImgPlaceholder: {
     width: '100%', height: '100%', background: C.cream,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '40px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
   },
   badge: {
     position: 'absolute', top: '12px', right: '12px',
@@ -616,7 +657,7 @@ const s = {
   empty: {
     gridColumn: '1/-1', textAlign: 'center', padding: '80px 20px',
   },
-  emptyIcon: { fontSize: '48px', marginBottom: '16px' },
+  emptyIcon: { display: 'flex', justifyContent: 'center', marginBottom: '16px' },
   emptyTitle: { fontSize: '18px', color: C.mauve, fontWeight: '600', marginBottom: '8px' },
   emptySub: { fontSize: '14px', color: C.muted },
 
@@ -641,7 +682,7 @@ const s = {
   modalImg: { width: '100%', height: '240px', objectFit: 'cover', borderRadius: '20px 20px 0 0' },
   modalImgPlaceholder: {
     width: '100%', height: '200px', background: C.cream,
-    display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '60px',
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
     borderRadius: '20px 20px 0 0',
   },
   modalBody: { padding: '24px' },

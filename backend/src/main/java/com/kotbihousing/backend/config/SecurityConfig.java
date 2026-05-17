@@ -59,6 +59,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasAuthority("ROLE_OWNER")
                         .requestMatchers("/api/requests/**").authenticated()
+                        .requestMatchers("/api/messages/**").authenticated()
+                        .requestMatchers("/api/notifications/**").authenticated()
                         .anyRequest().authenticated()
                 )
             .addFilterBefore(jwtAuthFilter(), UsernamePasswordAuthenticationFilter.class);

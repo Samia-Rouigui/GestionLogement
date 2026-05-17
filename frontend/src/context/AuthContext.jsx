@@ -20,7 +20,6 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
-  // ✅ AJOUTE CETTE FONCTION
   const changePassword = async ({ currentPassword, newPassword }) => {
     const token = localStorage.getItem('token');
 
@@ -40,7 +39,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    // ✅ AJOUTE changePassword ICI
     <AuthContext.Provider value={{ user, loginUser, logoutUser, changePassword }}>
       {children}
     </AuthContext.Provider>

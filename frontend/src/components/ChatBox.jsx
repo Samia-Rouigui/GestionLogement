@@ -13,18 +13,21 @@ const authHeaders = () => ({
   Authorization: `Bearer ${localStorage.getItem("token")}`,
 });
 
-export default function ChatBox({ bookingId, currentUserId, otherUserId }) {
+export default function ChatBox({ bookingId, rentalRequestId, currentUserId, otherUserId }) {
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState("");
   const [sending, setSending] = useState(false);
 
+  // Use rentalRequestId if provided, otherwise fallback to bookingId
+  const requestId = rentalRequestId || bookingId;
+
   const loadMessages = useCallback(() => {
-    if (!bookingId) return;
+    if (!requestId) return;
     axios
-      .get(`${API}/booking/${bookingId}`, { headers: authHeaders() })
+      .get(`${API}/rental-request/${requestId}`, { headers: authHeaders() })
       .then((r) => setMessages(r.data))
       .catch(() => {});
-  }, [bookingId]);
+  }, [requestId]);
 
   useEffect(() => {
     loadMessages();
@@ -33,7 +36,7 @@ export default function ChatBox({ bookingId, currentUserId, otherUserId }) {
   }, [loadMessages]);
 
   const send = () => {
-    if (!newMsg.trim() || !currentUserId || !otherUserId || !bookingId) return;
+    if (!newMsg.trim() || !currentUserId || !otherUserId || !requestId) return;
     setSending(true);
     axios
       .post(
@@ -41,7 +44,7 @@ export default function ChatBox({ bookingId, currentUserId, otherUserId }) {
         {
           senderId: currentUserId,
           receiverId: otherUserId,
-          bookingId,
+          rentalRequestId: requestId,
           content: newMsg.trim(),
         },
         { headers: authHeaders() }
@@ -50,6 +53,7 @@ export default function ChatBox({ bookingId, currentUserId, otherUserId }) {
         setNewMsg("");
         loadMessages();
       })
+      .catch(() => {})
       .finally(() => setSending(false));
   };
 
@@ -138,6 +142,7 @@ export default function ChatBox({ bookingId, currentUserId, otherUserId }) {
           }}
         />
         <button
+          type="button"
           onClick={send}
           disabled={sending || !newMsg.trim()}
           style={{

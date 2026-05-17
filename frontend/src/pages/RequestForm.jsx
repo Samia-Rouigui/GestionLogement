@@ -3,6 +3,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getRoomById } from '../services/roomService';
 import { createRequest } from '../services/requestService';
+import {
+  CheckCircleIcon, MapPinIcon, TagIcon, RulerIcon,
+  AppIcon, IconText,
+} from '../icons';
 import logoImg from '../assets/logo.png';
 
 const C = {
@@ -69,7 +73,7 @@ export default function RequestForm() {
         </nav>
         <div style={s.successWrap}>
           <div style={s.successCard}>
-            <div style={s.successIcon}>✅</div>
+            <div style={s.successIcon}><AppIcon icon={CheckCircleIcon} size={48} color="#388E3C" /></div>
             <h2 style={s.successTitle}>Demande envoyée !</h2>
             <p style={s.successSub}>
               Votre demande pour <strong>{room?.title || 'la chambre'}</strong> a été soumise.
@@ -197,10 +201,22 @@ export default function RequestForm() {
               )}
               <div style={s.summaryBody}>
                 <h4 style={s.summaryRoomTitle}>{room.title}</h4>
-                {room.location && <p style={s.summaryMeta}>📍 {room.location}</p>}
+                {room.location && (
+                  <p style={s.summaryMeta}>
+                    <IconText icon={MapPinIcon} size="xs" color={C.muted}>{room.location}</IconText>
+                  </p>
+                )}
                 {room.price && <p style={s.summaryPrice}>{room.price} DH / mois</p>}
-                {room.type && <p style={s.summaryMeta}>🏷 {room.type}</p>}
-                {room.surface && <p style={s.summaryMeta}>📐 {room.surface} m²</p>}
+                {room.type && (
+                  <p style={s.summaryMeta}>
+                    <IconText icon={TagIcon} size="xs" color={C.muted}>{room.type}</IconText>
+                  </p>
+                )}
+                {room.surface && (
+                  <p style={s.summaryMeta}>
+                    <IconText icon={RulerIcon} size="xs" color={C.muted}>{room.surface} m²</IconText>
+                  </p>
+                )}
               </div>
             </div>
           )}

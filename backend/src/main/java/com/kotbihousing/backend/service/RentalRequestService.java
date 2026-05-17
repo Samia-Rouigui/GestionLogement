@@ -80,6 +80,7 @@ public class RentalRequestService {
         res.setRoomId(r.getRoom().getId());
         res.setRoomTitle(r.getRoom().getTitle());
         res.setStudentId(r.getStudent().getId());
+        res.setOwnerId(r.getRoom().getOwnerId());
         res.setStudentName(r.getStudentName());
         res.setStudentEmail(r.getStudentEmail());
         res.setStudentPhone(r.getStudentPhone());

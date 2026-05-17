@@ -131,8 +131,8 @@ const s = {
     flex: '0 0 300px',
     position: 'relative',
     display: 'flex',
-    alignItems: 'center',      /* ✅ centré verticalement */
-    justifyContent: 'center',  /* ✅ centré horizontalement */
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   heroBg: {
     position: 'absolute',
@@ -151,8 +151,8 @@ const s = {
     zIndex: 1,
     display: 'flex',
     flexDirection: 'column',
-    alignItems: 'center',      /* ✅ centré */
-    textAlign: 'center',       /* ✅ texte centré */
+    alignItems: 'center',
+    textAlign: 'center',
     padding: '32px 24px',
   },
   logo: {

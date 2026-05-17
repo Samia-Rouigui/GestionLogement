@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createRoom, updateRoom } from '../services/roomService';
 import { useNavigate, useParams } from 'react-router-dom';
 import { COLORS } from '../theme';
+import { AMENITIES, AmenityIcon } from '../constants/amenities';
 import axios from 'axios';
 
 const styles = `
@@ -421,17 +422,6 @@ const styles = `
 
 const TYPES = ['Simple', 'Double', 'Suite', 'Familiale', 'Deluxe'];
 
-const AMENITIES = [
-  { key: 'wifi',      label: 'Wi-Fi',           icon: '📶' },
-  { key: 'clim',      label: 'Climatisation',   icon: '❄️' },
-  { key: 'tv',        label: 'Télévision',       icon: '📺' },
-  { key: 'parking',   label: 'Parking',          icon: '🅿️' },
-  { key: 'breakfast', label: 'Petit-déjeuner',   icon: '☕' },
-  { key: 'pool',      label: 'Piscine',          icon: '🏊' },
-  { key: 'gym',       label: 'Salle de sport',   icon: '🏋️' },
-  { key: 'spa',       label: 'Spa',              icon: '🧖' },
-];
-
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
     // Compresser l'image avant de la convertir en base64
@@ -787,7 +777,7 @@ function AddRoom() {
                         className={`ar-amenity-item ${form.amenities.includes(a.key) ? 'selected' : ''}`}
                         onClick={() => toggleAmenity(a.key)}
                       >
-                        <span>{a.icon}</span>
+                        <AmenityIcon amenityKey={a.key} size={18} color={COLORS.mauve} />
                         <span>{a.label}</span>
                       </div>
                     ))}

@@ -5,6 +5,12 @@ import { getOwnerRequests, updateRequestStatus } from '../services/requestServic
 import NotifBell from '../components/NotifBell';
 import ChatBox from '../components/ChatBox';
 import logoImg from '../assets/m.png';
+import {
+  BuildingIcon, UserIcon, ClipboardListIcon, MessageSquareIcon, LockIcon,
+  KeyRoundIcon, PencilIcon, SaveIcon, LoaderIcon, AlertTriangleIcon,
+  RotateCcwIcon, InboxIcon, HomeIcon, CalendarIcon, CheckCircleIcon, XCircleIcon,
+  XIcon, AppIcon, IconText,
+} from '../icons';
 
 const C = {
   blush:  '#E8C4B8', cream:  '#F2EDE4', mauve:  '#9E7B7B',
@@ -35,7 +41,8 @@ const css = `
   .op-nav-tab { display:flex; align-items:center; gap:10px; padding:11px 14px; border-radius:10px; border:none; background:transparent; font-family:'DM Sans',sans-serif; font-size:14px; color:${C.dark}; cursor:pointer; text-align:left; transition:all .2s; }
   .op-nav-tab:hover { background:${C.light}; }
   .op-nav-tab.active { background:${C.cream}; color:${C.mauve}; font-weight:600; box-shadow:0 2px 8px rgba(158,123,123,0.1); }
-  .op-nav-tab-icon { font-size:16px; }
+  .op-nav-tab-icon { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; flex-shrink:0; }
+  .op-empty-requests-icon { display:flex; justify-content:center; margin-bottom:12px; color:${C.muted}; }
   .op-action-card { background:#fff; border:0.5px solid ${C.blush}; border-radius:16px; padding:1.25rem; box-shadow:0 4px 24px rgba(92,74,74,0.06); display:flex; flex-direction:column; gap:8px; }
   .op-action-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:${C.muted}; margin-bottom:4px; }
   .op-btn-pwd { width:100%; display:flex; align-items:center; gap:8px; justify-content:center; background:${C.cream}; color:${C.dark}; border:0.5px solid ${C.blush}; border-radius:10px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500; padding:11px; cursor:pointer; transition:all .18s; }
@@ -88,7 +95,6 @@ const css = `
   .op-btn-reject { font-family:'DM Sans',sans-serif; font-size:12px; font-weight:500; padding:7px 14px; background:#FEECEC; border:0.5px solid #EF9A9A; border-radius:8px; color:#C62828; cursor:pointer; transition:all .15s; }
   .op-btn-reject:hover { background:#FFCDD2; }
   .op-empty-requests { text-align:center; padding:3rem 2rem; color:${C.muted}; }
-  .op-empty-requests-icon { font-size:40px; margin-bottom:12px; }
   .op-empty-requests-title { font-size:16px; font-weight:600; color:${C.mauve}; margin-bottom:4px; }
   .op-empty-requests-sub { font-size:13px; }
   .op-loading { text-align:center; padding:3rem; color:${C.muted}; font-size:14px; }
@@ -194,15 +200,19 @@ function PasswordModal({ onClose }) {
       <div className="op-modal" onClick={e => e.stopPropagation()}>
         {done ? (
           <div className="op-success-screen">
-            <div className="op-success-icon">✅</div>
+            <div className="op-success-icon"><AppIcon icon={CheckCircleIcon} size={48} color="#388E3C" /></div>
             <div className="op-success-title">Mot de passe modifié !</div>
             <div className="op-success-sub">Votre mot de passe a été changé avec succès.</div>
           </div>
         ) : (
           <>
             <div className="op-modal-header">
-              <span className="op-modal-title">🔐 Changer le mot de passe</span>
-              <button className="op-modal-close" onClick={onClose}>✕</button>
+              <span className="op-modal-title">
+                <IconText icon={KeyRoundIcon} size="sm" gap={8}>Changer le mot de passe</IconText>
+              </span>
+              <button className="op-modal-close" onClick={onClose} aria-label="Fermer">
+                <AppIcon icon={XIcon} size="sm" color={C.dark} />
+              </button>
             </div>
             {errors.submit && (
               <div className="op-alert error" style={{ marginBottom: '1rem' }}>{errors.submit}</div>
@@ -275,10 +285,10 @@ function OwnerMessaging({ requests, ownerId }) {
             >
               <div>
                 <p style={{ fontSize: '15px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 4px' }}>
-                  🏠 {req.roomTitle}
+                  <IconText icon={HomeIcon} size={14} color="#5C4A4A" gap={6}>{req.roomTitle}</IconText>
                 </p>
                 <p style={{ fontSize: '12px', color: '#B0A89A', margin: 0 }}>
-                  👤 {req.studentName} — cliquez pour ouvrir
+                  <IconText icon={UserIcon} size={12} color="#B0A89A" gap={6}>{req.studentName} — cliquez pour ouvrir</IconText>
                 </p>
               </div>
               <span style={{
@@ -309,11 +319,16 @@ function OwnerMessaging({ requests, ownerId }) {
             ← Retour aux conversations
           </button>
           <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '12px' }}>
-            🏠 <strong>{selectedRequest.roomTitle}</strong> —
-            👤 <strong>{selectedRequest.studentName}</strong>
+            <IconText icon={HomeIcon} size={12} color="#B0A89A" gap={6}>
+              <strong>{selectedRequest.roomTitle}</strong>
+            </IconText>
+            {' — '}
+            <IconText icon={UserIcon} size={12} color="#B0A89A" gap={6}>
+              <strong>{selectedRequest.studentName}</strong>
+            </IconText>
           </p>
           <ChatBox
-            bookingId={selectedRequest.id}
+            rentalRequestId={selectedRequest.id}
             currentUserId={ownerId}
             otherUserId={selectedRequest.studentId}
           />
@@ -346,6 +361,8 @@ export default function OwnerProfile() {
 
   useEffect(() => {
     loadRequests();
+    const interval = setInterval(loadRequests, 10000); // Refresh every 10 seconds
+    return () => clearInterval(interval);
   }, []);
 
   const loadRequests = () => {
@@ -379,7 +396,7 @@ export default function OwnerProfile() {
       setEditingField(null);
       setTimeout(() => setAlert({ text: '', type: '' }), 3000);
     } catch {
-      setAlert({ text: '❌ Erreur lors de la sauvegarde.', type: 'error' });
+      setAlert({ text: 'Erreur lors de la sauvegarde.', type: 'error' });
     } finally {
       setSaving(false);
     }
@@ -445,16 +462,22 @@ export default function OwnerProfile() {
               <div className="op-avatar">{initial}</div>
               <div className="op-name">{profileData.fullName || 'Propriétaire'}</div>
               <div className="op-email">{profileData.email}</div>
-              <span className="op-badge">🏠 Propriétaire</span>
+              <span className="op-badge">
+                <IconText icon={BuildingIcon} size={11} color={C.mauve} gap={5}>Propriétaire</IconText>
+              </span>
             </div>
 
             <div className="op-nav-tabs">
               <button className={`op-nav-tab ${activeTab === 'profil' ? 'active' : ''}`} onClick={() => setActiveTab('profil')}>
-                <span className="op-nav-tab-icon">👤</span>
+                <span className="op-nav-tab-icon">
+                  <AppIcon icon={UserIcon} size={16} color={activeTab === 'profil' ? C.mauve : C.muted} />
+                </span>
                 Mon profil
               </button>
               <button className={`op-nav-tab ${activeTab === 'demandes' ? 'active' : ''}`} onClick={() => setActiveTab('demandes')}>
-                <span className="op-nav-tab-icon">📋</span>
+                <span className="op-nav-tab-icon">
+                  <AppIcon icon={ClipboardListIcon} size={16} color={activeTab === 'demandes' ? C.mauve : C.muted} />
+                </span>
                 Demandes
                 {pendingCount > 0 && (
                   <span style={{ marginLeft: 'auto', background: C.mauve, color: '#fff', fontSize: '11px', fontWeight: '600', padding: '2px 8px', borderRadius: '10px' }}>
@@ -463,14 +486,18 @@ export default function OwnerProfile() {
                 )}
               </button>
               <button className={`op-nav-tab ${activeTab === 'messagerie' ? 'active' : ''}`} onClick={() => setActiveTab('messagerie')}>
-                <span className="op-nav-tab-icon">💬</span>
+                <span className="op-nav-tab-icon">
+                  <AppIcon icon={MessageSquareIcon} size={16} color={activeTab === 'messagerie' ? C.mauve : C.muted} />
+                </span>
                 Messagerie
               </button>
             </div>
 
             <div className="op-action-card">
               <div className="op-action-label">Sécurité</div>
-              <button className="op-btn-pwd" onClick={() => setShowPwdModal(true)}>🔒 Changer le mot de passe</button>
+              <button className="op-btn-pwd" onClick={() => setShowPwdModal(true)}>
+                <IconText icon={LockIcon} size={13} gap={6}>Changer le mot de passe</IconText>
+              </button>
               <button className="op-btn-logout" onClick={() => { logoutUser(); navigate('/'); }}>Déconnexion</button>
             </div>
           </aside>
@@ -506,7 +533,7 @@ export default function OwnerProfile() {
                           />
                           <div className="op-field-actions">
                             <button className="op-btn-save" onClick={() => saveField(f.key)} disabled={saving}>
-                              {saving ? '…' : '💾 Enregistrer'}
+                              {saving ? '…' : <IconText icon={SaveIcon} size={12} gap={4}>Enregistrer</IconText>}
                             </button>
                             <button className="op-btn-cancel-inline" onClick={cancelEdit} disabled={saving}>Annuler</button>
                           </div>
@@ -520,7 +547,9 @@ export default function OwnerProfile() {
                             </div>
                           </div>
                           <div className="op-field-actions">
-                            <button className="op-btn-edit" onClick={() => startEdit(f.key)}>✏️ Modifier</button>
+                            <button className="op-btn-edit" onClick={() => startEdit(f.key)}>
+                              <IconText icon={PencilIcon} size={12} gap={4}>Modifier</IconText>
+                            </button>
                           </div>
                         </>
                       )}
@@ -550,17 +579,22 @@ export default function OwnerProfile() {
                   </div>
 
                   {loadingReqs ? (
-                    <div className="op-loading">⏳ Chargement des demandes...</div>
+                    <div className="op-loading" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                      <AppIcon icon={LoaderIcon} size={16} color={C.muted} />
+                      Chargement des demandes…
+                    </div>
                   ) : reqError ? (
                     <div className="op-empty-requests">
-                      <div className="op-empty-requests-icon">⚠️</div>
+                      <div className="op-empty-requests-icon"><AppIcon icon={AlertTriangleIcon} size={40} color="#C62828" /></div>
                       <div className="op-empty-requests-title" style={{color:'#C62828'}}>Erreur de chargement</div>
                       <div className="op-empty-requests-sub" style={{color:'#C62828', marginBottom:'12px'}}>{reqError}</div>
-                      <button className="op-btn-edit" onClick={loadRequests}>🔄 Réessayer</button>
+                      <button className="op-btn-edit" onClick={loadRequests}>
+                        <IconText icon={RotateCcwIcon} size={12} gap={4}>Réessayer</IconText>
+                      </button>
                     </div>
                   ) : requests.length === 0 ? (
                     <div className="op-empty-requests">
-                      <div className="op-empty-requests-icon">📭</div>
+                      <div className="op-empty-requests-icon"><AppIcon icon={InboxIcon} size={40} color={C.muted} /></div>
                       <div className="op-empty-requests-title">Aucune demande</div>
                       <div className="op-empty-requests-sub">Les demandes apparaîtront ici.</div>
                     </div>
@@ -568,17 +602,27 @@ export default function OwnerProfile() {
                     requests.map(req => (
                       <div className="op-request-row" key={req.id}>
                         <div className="op-request-info">
-                          <div className="op-request-room">🏠 {req.roomTitle}</div>
-                          <div className="op-request-student">👤 {req.studentName} · {req.studentEmail}</div>
-                          <div className="op-request-date">📅 Demande du {req.createdAt?.split('T')[0]}</div>
+                          <div className="op-request-room">
+                            <IconText icon={HomeIcon} size={14} color={C.dark} gap={6}>{req.roomTitle}</IconText>
+                          </div>
+                          <div className="op-request-student">
+                            <IconText icon={UserIcon} size={12} color={C.muted} gap={6}>{req.studentName} · {req.studentEmail}</IconText>
+                          </div>
+                          <div className="op-request-date">
+                            <IconText icon={CalendarIcon} size={11} color={C.muted} gap={5}>Demande du {req.createdAt?.split('T')[0]}</IconText>
+                          </div>
                         </div>
                         <span className={`op-request-status ${req.status}`}>
                           {STATUS_LABELS[req.status] || req.status}
                         </span>
                         {req.status === 'PENDING' && (
                           <div className="op-request-actions">
-                            <button className="op-btn-accept" onClick={() => handleAccept(req.id)}>✅ Accepter</button>
-                            <button className="op-btn-reject" onClick={() => handleReject(req.id)}>❌ Refuser</button>
+                            <button className="op-btn-accept" onClick={() => handleAccept(req.id)}>
+                              <IconText icon={CheckCircleIcon} size={12} color="#388E3C" gap={4}>Accepter</IconText>
+                            </button>
+                            <button className="op-btn-reject" onClick={() => handleReject(req.id)}>
+                              <IconText icon={XCircleIcon} size={12} color="#C62828" gap={4}>Refuser</IconText>
+                            </button>
                           </div>
                         )}
                       </div>
@@ -607,7 +651,7 @@ export default function OwnerProfile() {
 
                           {requests.filter(r => r.status === 'ACCEPTED').length === 0 ? (
                             <div className="op-empty-requests">
-                              <div className="op-empty-requests-icon">💬</div>
+                              <div className="op-empty-requests-icon"><AppIcon icon={MessageSquareIcon} size={40} color={C.muted} /></div>
                               <div className="op-empty-requests-title">Aucune conversation</div>
                               <div className="op-empty-requests-sub">
                                 Les conversations apparaîtront ici après acceptation d'une demande.

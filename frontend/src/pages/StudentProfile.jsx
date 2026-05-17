@@ -4,6 +4,11 @@ import NotifBell from '../components/NotifBell';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getStudentRequests } from '../services/requestService';
+import {
+  GraduationCapIcon, LockIcon, KeyRoundIcon, PencilIcon, SaveIcon,
+  LoaderIcon, XIcon, HomeIcon, CalendarIcon, InboxIcon, MessageSquareIcon,
+  AppIcon, IconText, TAB_ICONS, CheckCircleIcon,
+} from '../icons';
 import logoImg from '../assets/m.png';
 import bgImg from '../assets/img1.png';
 
@@ -32,10 +37,16 @@ export default function StudentProfile() {
   const [loadingReqs, setLoadingReqs] = useState(true);
 
   useEffect(() => {
-    getStudentRequests()
-      .then(res => setRequests(res.data))
-      .catch(() => setRequests([]))
-      .finally(() => setLoadingReqs(false));
+    const refreshRequests = () => {
+      getStudentRequests()
+        .then(res => setRequests(res.data))
+        .catch(() => setRequests([]))
+        .finally(() => setLoadingReqs(false));
+    };
+    
+    refreshRequests();
+    const interval = setInterval(refreshRequests, 10000); // Refresh every 10 seconds
+    return () => clearInterval(interval);
   }, []);
 
   if (!user) {
@@ -69,7 +80,9 @@ export default function StudentProfile() {
             </div>
             <h2 style={s.sidebarName}>{user.fullName || 'Étudiant'}</h2>
             <p style={s.sidebarEmail}>{user.email}</p>
-            <span style={s.roleBadge}>🎓 Étudiant</span>
+            <span style={s.roleBadge}>
+              <IconText icon={GraduationCapIcon} size={12} color={C.mauve} gap={5}>Étudiant</IconText>
+            </span>
           </div>
 
           <nav style={s.sideNav}>
@@ -80,7 +93,7 @@ export default function StudentProfile() {
                 onClick={() => setActiveTab(tab)}
               >
                 <span style={s.sideNavIcon}>
-                  {tab === 'Profil' ? '👤' : tab === 'Mes demandes' ? '📋' : tab === 'Historique' ? '📅' : '💬'}
+                  <AppIcon icon={TAB_ICONS[tab]} size="sm" color={activeTab === tab ? C.mauve : C.muted} />
                 </span>
                 {tab}
               </button>
@@ -148,9 +161,9 @@ function ProfileTab({ user }) {
       {message.text && (
         <div style={{
           ...s.alert,
-          background:   message.type === 'success' ? '#E8F5E9' : '#FEECEC',
-          color:        message.type === 'success' ? C.success  : C.danger,
-          borderColor:  message.type === 'success' ? '#A5D6A7'  : '#EF9A9A',
+          background: message.type === 'success' ? '#E8F5E9' : '#FEECEC',
+          color: message.type === 'success' ? C.success : C.danger,
+          borderColor: message.type === 'success' ? '#A5D6A7' : '#EF9A9A',
         }}>
           {message.text}
         </div>
@@ -162,7 +175,9 @@ function ProfileTab({ user }) {
             <div style={s.fieldHeader}>
               <label style={s.fieldLabel}>{f.label}</label>
               {editingField !== f.key && (
-                <button style={s.editBtn} onClick={() => startEdit(f.key)}>✏️ Modifier</button>
+                <button style={s.editBtn} onClick={() => startEdit(f.key)}>
+                  <IconText icon={PencilIcon} size={12} gap={4}>Modifier</IconText>
+                </button>
               )}
             </div>
 
@@ -178,10 +193,14 @@ function ProfileTab({ user }) {
                   disabled={loading}
                 />
                 <div style={s.editActions}>
-                  <button style={s.btnSave}   onClick={() => saveField(f.key)} disabled={loading}>
-                    {loading ? '⏳ ...' : '💾 Enregistrer'}
+                  <button style={s.btnSave} onClick={() => saveField(f.key)} disabled={loading}>
+                    {loading ? (
+                      <IconText icon={LoaderIcon} size={12} gap={4}>Enregistrement…</IconText>
+                    ) : (
+                      <IconText icon={SaveIcon} size={12} gap={4}>Enregistrer</IconText>
+                    )}
                   </button>
-                  <button style={s.btnCancel} onClick={cancelEdit} disabled={loading}>❌ Annuler</button>
+                  <button style={s.btnCancel} onClick={cancelEdit} disabled={loading}>Annuler</button>
                 </div>
               </div>
             ) : (
@@ -192,7 +211,7 @@ function ProfileTab({ user }) {
 
         <div style={s.passwordSection}>
           <div style={s.passwordHeader}>
-            <span style={s.passwordIcon}>🔒</span>
+            <span style={s.passwordIcon}><AppIcon icon={LockIcon} size="md" color={C.mauve} /></span>
             <div>
               <p style={s.passwordTitle}>Sécurité du compte</p>
               <p style={s.passwordSub}>Changez votre mot de passe pour plus de sécurité</p>
@@ -250,8 +269,12 @@ function PasswordModal({ onClose }) {
         {step === 1 ? (
           <>
             <div style={s.modalHeader}>
-              <h3 style={s.modalTitle}>🔐 Changer le mot de passe</h3>
-              <button style={s.modalClose} onClick={onClose}>✕</button>
+              <h3 style={s.modalTitle}>
+                <IconText icon={KeyRoundIcon} size="sm" gap={8}>Changer le mot de passe</IconText>
+              </h3>
+              <button style={s.modalClose} onClick={onClose} aria-label="Fermer">
+                <AppIcon icon={XIcon} size="sm" color={C.dark} />
+              </button>
             </div>
 
             {errors.submit && (
@@ -283,14 +306,18 @@ function PasswordModal({ onClose }) {
               <div style={s.modalActions}>
                 <button type="button" style={s.btnCancel} onClick={onClose} disabled={loading}>Annuler</button>
                 <button type="submit"  style={s.btnPrimary} disabled={loading}>
-                  {loading ? '⏳ Vérification...' : '✅ Confirmer le changement'}
+                  {loading ? (
+                    <IconText icon={LoaderIcon} size={12} gap={4}>Vérification…</IconText>
+                  ) : (
+                    'Confirmer le changement'
+                  )}
                 </button>
               </div>
             </form>
           </>
         ) : (
           <div style={s.successScreen}>
-            <div style={s.successIcon}>🎉</div>
+            <div style={s.successIcon}><AppIcon icon={CheckCircleIcon} size={48} color={C.success} /></div>
             <h3 style={s.successTitle}>Mot de passe modifié !</h3>
             <p style={s.successText}>Votre mot de passe a été changé avec succès.</p>
           </div>
@@ -339,7 +366,7 @@ function RequestsTab({ requests, loading }) {
           <p style={{ color: C.muted, fontSize: '14px' }}>Chargement...</p>
         ) : pending.length === 0 ? (
           <div style={s.emptyState}>
-            <p style={s.emptyIcon}>📭</p>
+            <p style={s.emptyIcon}><AppIcon icon={InboxIcon} size={40} color={C.muted} /></p>
             <p style={s.emptyText}>Aucune demande en cours.</p>
           </div>
         ) : (
@@ -352,19 +379,20 @@ function RequestsTab({ requests, loading }) {
 
 /* ── TAB: HISTORIQUE ── */
 function HistoryTab({ requests, loading }) {
+  const history = requests.filter(r => r.status !== 'PENDING');
   return (
     <div style={s.section}>
       <h2 style={s.sectionTitle}>Historique des demandes</h2>
       <div style={s.requestsList}>
         {loading ? (
           <p style={{ color: C.muted, fontSize: '14px' }}>Chargement...</p>
-        ) : requests.length === 0 ? (
+        ) : history.length === 0 ? (
           <div style={s.emptyState}>
-            <p style={s.emptyIcon}>📭</p>
+            <p style={s.emptyIcon}><AppIcon icon={InboxIcon} size={40} color={C.muted} /></p>
             <p style={s.emptyText}>Aucune demande pour l'instant.</p>
           </div>
         ) : (
-          requests.map(req => <RequestCard key={req.id} req={req} />)
+          history.map(req => <RequestCard key={req.id} req={req} />)
         )}
       </div>
     </div>
@@ -379,7 +407,11 @@ function RequestCard({ req }) {
     <div style={s.reqCard}>
       <div style={s.reqLeft}>
         <h3 style={s.reqRoom}>{req.roomTitle}</h3>
-        <p style={s.reqMeta}>📅 Emménagement : {req.moveInDate || '—'} · {req.duration || '—'}</p>
+        <p style={s.reqMeta}>
+          <IconText icon={CalendarIcon} size={12} color={C.muted} gap={5}>
+            Emménagement : {req.moveInDate || '—'} · {req.duration || '—'}
+          </IconText>
+        </p>
         <p style={s.reqDate}>Demande le {date}</p>
       </div>
       <span style={{ ...s.statusBadge, background: cfg.bg, color: cfg.color }}>
@@ -402,7 +434,7 @@ function MessagingTab({ user, requests }) {
 
       {accepted.length === 0 ? (
         <div style={s.emptyState}>
-          <p style={s.emptyIcon}>💬</p>
+          <p style={s.emptyIcon}><AppIcon icon={MessageSquareIcon} size={40} color={C.muted} /></p>
           <p style={s.emptyText}>
             Aucune demande acceptée pour l'instant.
             La messagerie sera disponible après acceptation d'une demande.
@@ -435,7 +467,7 @@ function MessagingTab({ user, requests }) {
                 >
                   <div>
                     <p style={{ fontSize: '15px', fontWeight: '600', color: '#5C4A4A', margin: '0 0 4px' }}>
-                      🏠 {req.roomTitle}
+                      <IconText icon={HomeIcon} size={14} color="#5C4A4A" gap={6}>{req.roomTitle}</IconText>
                     </p>
                     <p style={{ fontSize: '12px', color: '#B0A89A', margin: 0 }}>
                       Cliquez pour ouvrir la conversation
@@ -476,11 +508,13 @@ function MessagingTab({ user, requests }) {
               </button>
 
               <p style={{ fontSize: '13px', color: '#B0A89A', marginBottom: '12px' }}>
-                🏠 Conversation pour : <strong>{selectedRequest.roomTitle}</strong>
+                <IconText icon={HomeIcon} size={12} color="#B0A89A" gap={6}>
+                  Conversation pour : <strong>{selectedRequest.roomTitle}</strong>
+                </IconText>
               </p>
 
               <ChatBox
-                bookingId={selectedRequest.id}
+                rentalRequestId={selectedRequest.id}
                 currentUserId={user?.id}
                 otherUserId={selectedRequest.ownerId}
               />

@@ -11,6 +11,7 @@ public class RentalRequestResponse {
     private Long roomId;
     private String roomTitle;
     private Long studentId;
+    private Long ownerId;
     private String studentName;
     private String studentEmail;
     private String studentPhone;
@@ -38,6 +39,9 @@ public class RentalRequestResponse {
 
     public Long getStudentId() { return studentId; }
     public void setStudentId(Long studentId) { this.studentId = studentId; }
+
+    public Long getOwnerId() { return ownerId; }
+    public void setOwnerId(Long ownerId) { this.ownerId = ownerId; }
 
     public String getStudentName() { return studentName; }
     public void setStudentName(String studentName) { this.studentName = studentName; }

@@ -3,6 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../theme';
+import { AMENITIES, AmenityIcon } from '../constants/amenities';
+import { AlertTriangleIcon, SaveIcon, AppIcon, IconText } from '../icons';
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
@@ -319,17 +321,6 @@ const styles = `
 
 const TYPES = ['Simple', 'Double', 'Suite', 'Familiale', 'Deluxe'];
 
-const AMENITIES = [
-  { key: 'wifi',      label: 'Wi-Fi',          icon: '📶' },
-  { key: 'clim',      label: 'Climatisation',  icon: '❄️' },
-  { key: 'tv',        label: 'Télévision',     icon: '📺' },
-  { key: 'parking',   label: 'Parking',        icon: '🅿️' },
-  { key: 'breakfast', label: 'Petit-déjeuner', icon: '☕' },
-  { key: 'pool',      label: 'Piscine',        icon: '🏊' },
-  { key: 'gym',       label: 'Salle de sport', icon: '🏋️' },
-  { key: 'spa',       label: 'Spa',            icon: '🧖' },
-];
-
 const fileToBase64 = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -525,7 +516,10 @@ function EditRoom() {
         <style>{styles}</style>
         <div className="ar-root">
           <div className="ar-loading" style={{ flexDirection: 'column', gap: '1rem' }}>
-            <strong>⚠️ {loadError}</strong>
+            <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              <AppIcon icon={AlertTriangleIcon} size={18} color="#8B3218" />
+              {loadError}
+            </strong>
             <button
               className="ar-back-btn"
               onClick={() => navigate('/rooms')}
@@ -716,7 +710,7 @@ function EditRoom() {
                         className={`ar-amenity-item ${form.amenities.includes(a.key) ? 'selected' : ''}`}
                         onClick={() => toggleAmenity(a.key)}
                       >
-                        <span>{a.icon}</span>
+                        <AmenityIcon amenityKey={a.key} size={18} color={COLORS.mauve} />
                         <span>{a.label}</span>
                       </div>
                     ))}
@@ -748,7 +742,9 @@ function EditRoom() {
 
               <div className="ar-submit-area">
                 <button className="ar-btn-submit" onClick={handleSubmit} disabled={submitting}>
-                  {submitting ? 'Enregistrement…' : '💾 Enregistrer les modifications'}
+                  {submitting ? 'Enregistrement…' : (
+                    <IconText icon={SaveIcon} size={14} color="#fff" gap={6}>Enregistrer les modifications</IconText>
+                  )}
                 </button>
                 <button className="ar-btn-cancel" onClick={() => navigate('/rooms')}>
                   Annuler

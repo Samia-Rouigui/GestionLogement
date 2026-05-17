@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { BellIcon, AppIcon } from "../icons";
 
 const API = "http://localhost:8080/api/notifications";
 const authHeaders = () => ({
@@ -59,14 +60,16 @@ export default function NotifBell({ userId }) {
         style={{
           background: "none",
           border: "none",
-          fontSize: 22,
           cursor: "pointer",
           position: "relative",
           padding: "4px 8px",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
         }}
         aria-label="Notifications"
       >
-        🔔
+        <AppIcon icon={BellIcon} size={22} color="#9E7B7B" />
         {count > 0 && (
           <span
             style={{
@@ -125,17 +128,17 @@ export default function NotifBell({ userId }) {
             notifs.map((n) => (
               <div
                 key={n.id}
-                onClick={() => !n.read && markRead(n.id)}
+                onClick={() => !n.isRead && markRead(n.id)}
                 style={{
                   padding: "10px 16px",
                   borderBottom: "1px solid #EDE8E0",
                   fontSize: 13,
                   color: "#5C4A4A",
-                  background: n.read ? "#FAF7F2" : "#F2EDE4",
-                  cursor: n.read ? "default" : "pointer",
+                  background: n.isRead ? "#FAF7F2" : "#F2EDE4",
+                  cursor: n.isRead ? "default" : "pointer",
                 }}
               >
-                {!n.read && (
+                {!n.isRead && (
                   <span
                     style={{
                       width: 8,
